@@ -1,5 +1,5 @@
 // Günlük - çevrimdışı çalışma için önbellek
-const CACHE = 'gunluk-v1';
+const CACHE = 'gunluk-v2';
 const FILES = [
   './',
   './index.html',

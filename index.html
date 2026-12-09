@@ -16,754 +16,1534 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
   :root {
-    --bg: #F7F4EE;
-    --card: #FFFFFF;
-    --ink: #2A2622;
-    --muted: #8A8178;
-    --line: #E8E2D8;
-    --accent: #D9663B;
-    --accent-soft: #FBE9E1;
-    --danger: #C0392B;
-    --shadow: 0 1px 2px rgba(60, 40, 20, .05), 0 4px 16px rgba(60, 40, 20, .05);
+    --bg: #F7F4EE; --card: #FFFFFF; --ink: #2A2622; --muted: #8A8178; --line: #ECE6DC;
+    --accent: #D9663B; --accent-soft: #FBE9E1; --danger: #C0392B;
+    --warn: #D99A00; --warn-bg: #FFF5D9; --warn-ink: #8A6200;
+    --alert: #D0453A; --alert-bg: #FDE4E0; --alert-ink: #A3291F;
+    --ok: #3E8E5E;
+    --shadow: 0 1px 2px rgba(60,40,20,.05), 0 4px 16px rgba(60,40,20,.05);
     --r: 16px;
     --safe-b: env(safe-area-inset-bottom, 0px);
     --safe-t: env(safe-area-inset-top, 0px);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #151413;
-      --card: #201F1D;
-      --ink: #F0EBE4;
-      --muted: #978E85;
-      --line: #2F2D2A;
-      --accent: #E87B50;
-      --accent-soft: #3A2A22;
-      --danger: #E5675A;
-      --shadow: none;
+      --bg: #151413; --card: #201F1D; --ink: #F0EBE4; --muted: #978E85; --line: #2F2D2A;
+      --accent: #E87B50; --accent-soft: #3A2A22; --danger: #E5675A;
+      --warn: #E0AE2E; --warn-bg: #352D14; --warn-ink: #F0C75E;
+      --alert: #E5675A; --alert-bg: #3F201C; --alert-ink: #F39A90;
+      --ok: #5DB37F; --shadow: none;
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-    font-size: 17px; line-height: 1.4;
-    -webkit-font-smoothing: antialiased;
-    overscroll-behavior-y: none;
+    font-size: 17px; line-height: 1.4; -webkit-font-smoothing: antialiased; overscroll-behavior-y: none;
   }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   input, textarea { font: inherit; color: inherit; }
+  textarea { resize: none; }
   .hidden { display: none !important; }
+  svg { display: block; }
 
-  main {
-    max-width: 560px; margin: 0 auto;
-    padding: calc(var(--safe-t) + 12px) 18px calc(var(--safe-b) + 96px);
-  }
+  main { max-width: 600px; margin: 0 auto; padding: 0 16px calc(var(--safe-b) + 100px); }
+  .view { padding-top: calc(var(--safe-t) + 14px); }
 
-  /* ---------- Header ---------- */
-  .dayhead { display: flex; align-items: center; gap: 8px; margin: 6px 0 16px; touch-action: pan-y; }
+  /* ---------- Common ---------- */
+  .pagetitle { font-size: 32px; font-weight: 700; letter-spacing: -.02em; margin: 4px 4px 14px; }
+  .titlerow { display: flex; align-items: center; justify-content: space-between; }
+  .pillbtn { font-weight: 600; font-size: 15px; color: #fff; background: var(--accent); padding: 8px 14px; border-radius: 99px; }
+  .card { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden; }
+  .stitle { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
+            margin: 0 4px 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .stitle .lnk { color: var(--accent); text-transform: none; letter-spacing: 0; font-size: 14px; }
+  .stitle .cnt { text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .help { font-size: 14px; color: var(--muted); margin: -4px 4px 14px; line-height: 1.5; }
+  .empty { padding: 22px 16px; text-align: center; color: var(--muted); font-size: 15px; }
+  .search { width: 100%; border: 0; outline: 0; background: var(--card); box-shadow: var(--shadow);
+            border-radius: 12px; padding: 11px 14px; margin-bottom: 14px; font-size: 17px; -webkit-appearance: none; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 14px; padding: 2px 16px 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { position: relative; padding: 7px 13px; border-radius: 99px; background: var(--card); box-shadow: var(--shadow);
+          font-size: 14px; font-weight: 500; white-space: nowrap; flex: none; border: 1px solid var(--line); }
+  .chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .chip .n { opacity: .55; margin-left: 5px; font-variant-numeric: tabular-nums; }
+  .chip.warn:not(.on) .n { color: var(--warn-ink); opacity: 1; font-weight: 700; }
+  .chips.inline { margin: 0; padding: 0; flex-wrap: wrap; overflow: visible; }
+  .chips.inline .chip { box-shadow: none; padding: 6px 12px; }
+  .date-overlay { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px;
+         background: var(--accent-soft); color: var(--accent); margin-right: 6px; }
+
+  .btn { flex: 1; padding: 13px; border-radius: 12px; font-weight: 600; background: var(--card); border: 1px solid var(--line); white-space: nowrap; text-align: center; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.danger { color: var(--danger); }
+  .actions { display: flex; gap: 10px; margin: 4px 0 18px; flex-wrap: wrap; }
+  .addbtn { font-weight: 600; color: #fff; background: var(--accent); padding: 8px 14px; border-radius: 10px; font-size: 15px; flex: none; }
+  .addbtn:disabled { opacity: .35; }
+  .iconbtn { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); }
+  .iconbtn.danger { color: var(--danger); }
+  .iconbtn.sm { width: 32px; height: 32px; color: var(--muted); }
+  .x { width: 28px; height: 28px; display: grid; place-items: center; color: var(--muted); flex: none; }
+
+  /* ---------- Day header ---------- */
+  .dayhead { display: flex; align-items: center; gap: 8px; margin: 2px 0 16px; touch-action: pan-y; }
   .dayhead .titles { flex: 1; min-width: 0; position: relative; }
   .rel { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
-  .date { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
-  .date-input { position: absolute; inset: 0; opacity: 0; width: 100%; }
-  .navbtn {
-    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
-    background: var(--card); box-shadow: var(--shadow); color: var(--ink);
-  }
+  .date { font-size: 27px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+  .navbtn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--card); box-shadow: var(--shadow); flex: none; }
   .navbtn:active { transform: scale(.94); }
-  .todaychip {
-    font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 999px;
-    background: var(--accent-soft); color: var(--accent);
-  }
-
-  /* ---------- Progress ---------- */
-  .progress { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .todaychip { font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); flex: none; }
+  .progress { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
   .bar { flex: 1; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
   .bar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .35s ease; }
   .ptext { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-  /* ---------- Cards ---------- */
-  .card { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); margin-bottom: 18px; }
-  .section-title { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 4px 8px; display: flex; justify-content: space-between; }
-  .banner {
-    display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 14px;
-    background: var(--accent-soft); border-radius: 14px; font-size: 15px;
-  }
-  .banner span { flex: 1; }
-  .banner button { font-weight: 600; color: var(--accent); white-space: nowrap; }
-
-  /* ---------- Tasks ---------- */
-  ul.tasks { list-style: none; margin: 0; padding: 0; }
-  .task { display: flex; align-items: flex-start; gap: 12px; padding: 13px 14px; border-bottom: 1px solid var(--line); }
-  .task:last-child { border-bottom: 0; }
-  .check {
-    flex: none; width: 26px; height: 26px; border-radius: 50%; margin-top: -1px;
-    border: 2px solid var(--muted); display: grid; place-items: center; transition: all .15s ease;
-  }
-  .check svg { width: 14px; height: 14px; opacity: 0; transform: scale(.5); transition: all .15s ease; }
-  .task.done .check { background: var(--accent); border-color: var(--accent); }
-  .task.done .check svg { opacity: 1; transform: scale(1); }
+  /* ---------- Rows ---------- */
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  .task, .rrow { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .task:last-child, .rrow:last-child { border-bottom: 0; }
+  .task.age1 { background: var(--warn-bg); box-shadow: inset 4px 0 0 var(--warn); }
+  .task.age2 { background: var(--alert-bg); box-shadow: inset 4px 0 0 var(--alert); }
+  .check { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; transition: all .15s; color: #fff; }
+  .check svg { width: 14px; height: 14px; opacity: 0; transform: scale(.5); transition: all .15s; }
+  .check.on { background: var(--accent); border-color: var(--accent); }
+  .check.on svg { opacity: 1; transform: none; }
+  .check.sm { width: 22px; height: 22px; }
+  .check.sm svg { width: 12px; height: 12px; }
+  .check.big { width: 30px; height: 30px; margin-top: 4px; }
+  .check:disabled { opacity: .35; }
   .check:active { transform: scale(.88); }
+  .rrow .check { border-radius: 8px; }
   .tbody { flex: 1; min-width: 0; text-align: left; }
-  .ttext { word-wrap: break-word; transition: color .15s; }
-  .task.done .ttext { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--muted); }
-  .tnote { font-size: 14px; color: var(--muted); margin-top: 2px; white-space: pre-wrap; word-wrap: break-word;
-           display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .tnote:empty { display: none; }
-  .tmeta { font-size: 12px; color: var(--muted); margin-top: 3px; }
-  .tmeta:empty { display: none; }
-  .empty { padding: 22px 16px; text-align: center; color: var(--muted); font-size: 15px; }
+  .ttext { word-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .done .ttext { color: var(--muted); text-decoration: line-through; }
+  .tmeta { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 12.5px; color: var(--muted); align-items: center; }
+  .m { display: inline-flex; align-items: center; gap: 3px; }
+  .m svg { width: 13px; height: 13px; }
+  .m.hi { color: var(--accent); font-weight: 600; }
+  .m.age { font-weight: 600; }
+  .m.age.l1 { color: var(--warn-ink); }
+  .m.age.l2 { color: var(--alert-ink); }
+  .legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); margin: -4px 4px 12px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
 
   .addrow { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-top: 1px solid var(--line); }
-  .addrow .plus { flex: none; width: 26px; height: 26px; display: grid; place-items: center; color: var(--accent); }
+  .addrow.top { border-top: 0; }
+  .addrow .plus { flex: none; width: 26px; display: grid; place-items: center; color: var(--accent); }
   .addrow input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 8px 0; font-size: 17px; }
-  .addrow input::placeholder { color: var(--muted); }
-  .addbtn { font-weight: 600; color: #fff; background: var(--accent); padding: 8px 14px; border-radius: 10px; font-size: 15px; }
-  .addbtn:disabled { opacity: .35; }
+  .addrow input::placeholder, textarea::placeholder, input::placeholder { color: var(--muted); }
+  .datechip { font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); flex: none; }
 
-  /* ---------- Note ---------- */
   .note { padding: 14px; }
-  .note textarea {
-    width: 100%; min-height: 140px; border: 0; outline: 0; resize: none; background: transparent;
-    font-size: 17px; line-height: 1.5; display: block; overflow: hidden;
-  }
-  .note textarea::placeholder { color: var(--muted); }
+  .note textarea, .area { width: 100%; border: 0; outline: 0; background: transparent; font-size: 17px; line-height: 1.5; display: block; overflow: hidden; padding: 0; }
   .saved { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; transition: opacity .3s; }
 
-  /* ---------- History ---------- */
-  .pagetitle { font-size: 32px; font-weight: 700; letter-spacing: -.02em; margin: 6px 4px 14px; }
-  .search {
-    width: 100%; border: 0; outline: 0; background: var(--card); box-shadow: var(--shadow);
-    border-radius: 12px; padding: 11px 14px; margin-bottom: 16px; font-size: 17px;
-  }
-  .hitem { display: block; width: 100%; text-align: left; padding: 14px; border-bottom: 1px solid var(--line); }
-  .hitem:last-child { border-bottom: 0; }
-  .hitem .htop { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
-  .hitem .hdate { font-weight: 600; }
-  .hitem .hstat { font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .hitem .hnote { font-size: 14px; color: var(--muted); margin-top: 4px;
-                  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .install { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; margin-bottom: 16px; border-radius: 14px;
+             background: var(--card); box-shadow: var(--shadow); font-size: 14px; color: var(--muted); }
+  .install b { color: var(--ink); }
+  .install .x { margin-left: auto; font-size: 20px; }
+
+  /* ---------- Routine bits ---------- */
+  .dots { display: flex; gap: 4px; margin-top: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; background: var(--line); }
+  .dot.s { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+  .dot.miss { background: transparent; box-shadow: inset 0 0 0 1.5px var(--alert); }
+  .dot.ok { background: var(--ok); }
+  .dot.off { opacity: .35; }
+  .streak { font-size: 12.5px; color: var(--ok); font-weight: 600; }
+  .grid30 { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; padding: 14px; }
+  .grid30 .dot { width: auto; height: auto; aspect-ratio: 1; border-radius: 5px; }
+  .daybtns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .daybtn { width: 40px; height: 36px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--muted); }
+  .daybtn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .switch { width: 51px; height: 31px; border-radius: 99px; background: var(--line); position: relative; transition: background .2s; flex: none; }
+  .switch i { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: transform .2s; }
+  .switch.on { background: var(--ok); }
+  .switch.on i { transform: translateX(20px); }
+
+  /* ---------- Detail pages ---------- */
+  .phead { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; margin: 0 -16px 8px;
+           padding: calc(var(--safe-t) + 6px) 8px 6px;
+           background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  .back { display: flex; align-items: center; gap: 2px; color: var(--accent); font-weight: 500; padding: 8px 6px; }
+  .back svg { width: 22px; height: 22px; }
+  .ptitle { flex: 1; text-align: center; font-weight: 600; font-size: 16px; color: var(--muted); }
+  .pright { display: flex; align-items: center; gap: 4px; min-width: 70px; justify-content: flex-end; }
+  .textbtn { color: var(--accent); font-weight: 600; padding: 8px 8px; }
+  .dt-head { display: flex; gap: 12px; align-items: flex-start; margin: 6px 2px 14px; }
+  .big-title { flex: 1; width: 100%; border: 0; outline: 0; background: transparent; font-size: 24px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; padding: 0; display: block; overflow: hidden; }
+  .big-title.done { color: var(--muted); text-decoration: line-through; }
+  .banner { padding: 10px 14px; border-radius: 12px; margin: 0 0 14px; font-size: 14.5px; font-weight: 600; }
+  .banner.l0 { background: var(--card); color: var(--muted); }
+  .banner.l1 { background: var(--warn-bg); color: var(--warn-ink); }
+  .banner.l2 { background: var(--alert-bg); color: var(--alert-ink); }
+  .banner.okb { background: color-mix(in srgb, var(--ok) 15%, var(--card)); color: var(--ok); }
+  .field { display: flex; gap: 12px; align-items: center; padding: 11px 14px; border-bottom: 1px solid var(--line); min-height: 50px; }
+  .field:last-child { border-bottom: 0; }
+  .field > .fl { width: 92px; flex: none; font-size: 15px; color: var(--muted); }
+  .field > .fv { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .field input[type=text], .field input[type=date], .field input[type=time] { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 17px; padding: 4px 0; -webkit-appearance: none; }
+  .seg { display: inline-flex; background: var(--bg); border-radius: 10px; padding: 2px; }
+  .seg button { padding: 6px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .seg button.on.hi { color: var(--accent); }
+  .tagx { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; padding: 4px 6px 4px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+  .tagx button { width: 18px; height: 18px; display: grid; place-items: center; }
+  .tagsug { font-size: 13px; padding: 4px 10px; border-radius: 99px; border: 1px dashed var(--line); color: var(--muted); }
+  .taginput { flex: 1; min-width: 110px; border: 0; outline: 0; background: transparent; font-size: 16px; padding: 4px 0; }
+
+  .subs li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px 10px 14px; border-bottom: 1px solid var(--line); }
+  .subs li .check { margin-top: 1px; }
+  .subtext { flex: 1; border: 0; outline: 0; background: transparent; font-size: 16px; line-height: 1.4; padding: 0; overflow: hidden; display: block; }
+  .subs li.done .subtext { color: var(--muted); text-decoration: line-through; }
+  .subadd { width: 100%; border: 0; outline: 0; background: transparent; font-size: 16px; padding: 12px 14px; }
+  .cardhead { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 4px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .minibar { height: 4px; background: var(--line); margin: 6px 14px 6px; border-radius: 9px; overflow: hidden; }
+  .minibar i { display: block; height: 100%; background: var(--ok); }
+  .upform { display: flex; gap: 8px; align-items: flex-end; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .upin { flex: 1; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 8px 10px; outline: 0; font-size: 16px; line-height: 1.4; overflow: hidden; display: block; }
+  .upd { display: flex; gap: 10px; padding: 10px 8px 10px 14px; border-bottom: 1px solid var(--line); }
+  .upd:last-child { border-bottom: 0; }
+  .upd .ub { flex: 1; min-width: 0; }
+  .updtime { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .updtext { white-space: pre-wrap; word-wrap: break-word; font-size: 15.5px; }
+  .linkrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 13px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+  .linkrow:last-child { border-bottom: 0; }
+  .linkrow .sub { font-size: 13px; color: var(--muted); }
+  .linkrow svg { color: var(--muted); width: 18px; height: 18px; flex: none; }
+  .info { font-size: 13px; color: var(--muted); margin: 0 4px 16px; line-height: 1.6; }
+
+  /* Meeting items */
+  .mitem { display: flex; align-items: flex-start; gap: 10px; padding: 10px 6px 10px 14px; border-bottom: 1px solid var(--line); }
+  .mitem .check, .mitem .selbox { margin-top: 1px; }
+  .mtext { flex: 1; border: 0; outline: 0; background: transparent; font-size: 16.5px; line-height: 1.4; padding: 0; overflow: hidden; display: block; }
+  .mitem.done .mtext { color: var(--muted); text-decoration: line-through; }
+  .mitem.sel { background: var(--accent-soft); }
+  .selbox { flex: none; width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--muted); display: grid; place-items: center; color: #fff; }
+  .selbox svg { width: 12px; height: 12px; opacity: 0; }
+  .selbox.on { background: var(--accent); border-color: var(--accent); }
+  .selbox.on svg { opacity: 1; }
+  .linkchip { flex: none; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); margin-top: 1px; }
+  .addline { display: block; width: 100%; text-align: left; padding: 12px 14px; color: var(--accent); font-weight: 600; font-size: 16px; }
+  .selectbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 12; display: flex; gap: 8px; justify-content: center;
+               padding: 10px 12px calc(var(--safe-b) + 10px); background: color-mix(in srgb, var(--card) 92%, transparent);
+               -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
+  .selectbar .btn { max-width: 180px; padding: 11px 8px; font-size: 15px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding: 14px 6px; gap: 12px 0; }
+  .stats b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+  .stats b.w { color: var(--warn-ink); }
+  .stats span { font-size: 12px; color: var(--muted); }
+  .stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--bg); border-radius: 10px; padding: 2px; }
+  .stepper button { width: 34px; height: 30px; border-radius: 8px; font-size: 19px; font-weight: 600; }
+  .stepper span { min-width: 64px; text-align: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
   mark { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 1px; }
 
-  /* ---------- Settings ---------- */
-  .row { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 14px; border-bottom: 1px solid var(--line); text-align: left; }
-  .row:last-child { border-bottom: 0; }
-  .row .sub { font-size: 13px; color: var(--muted); }
-  .row.danger { color: var(--danger); }
-  .help { font-size: 14px; color: var(--muted); padding: 0 6px; line-height: 1.5; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding: 14px 6px; }
-  .stats b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
-  .stats span { font-size: 12px; color: var(--muted); }
-
   /* ---------- Tab bar ---------- */
-  nav.tabs {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-    display: flex; justify-content: center;
-    padding: 6px 0 calc(var(--safe-b) + 6px);
-    background: color-mix(in srgb, var(--bg) 85%, transparent);
-    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-    border-top: 1px solid var(--line);
-  }
-  nav.tabs .inner { display: flex; width: 100%; max-width: 560px; }
-  nav.tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; font-size: 11px; font-weight: 500; color: var(--muted); }
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; justify-content: center;
+             padding: 6px 0 calc(var(--safe-b) + 4px);
+             background: color-mix(in srgb, var(--bg) 85%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+             border-top: 1px solid var(--line); }
+  nav.tabs .inner { display: flex; width: 100%; max-width: 600px; }
+  nav.tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 0; font-size: 10.5px; font-weight: 500; color: var(--muted); position: relative; }
   nav.tabs button svg { width: 25px; height: 25px; }
   nav.tabs button.active { color: var(--accent); }
+  .tbadge { position: absolute; top: -2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+            background: var(--warn); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+  body.typing nav.tabs, body.typing .selectbar { display: none; }
 
-  /* ---------- Sheet ---------- */
-  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 20; opacity: 0; transition: opacity .2s; }
-  .overlay.show { opacity: 1; }
-  .sheet {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; margin: 0 auto; max-width: 560px;
-    background: var(--card); border-radius: 20px 20px 0 0; padding: 10px 18px calc(var(--safe-b) + 18px);
-    transform: translateY(100%); transition: transform .25s cubic-bezier(.2,.8,.2,1);
-    max-height: 88vh; overflow-y: auto;
-  }
-  .sheet.show { transform: none; }
-  .grab { width: 38px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 12px; }
-  .sheet label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 10px 2px 6px; }
-  .sheet input, .sheet textarea {
-    width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 11px 12px; outline: 0; font-size: 17px;
-  }
-  .sheet input:focus, .sheet textarea:focus { border-color: var(--accent); }
-  .sheet textarea { min-height: 110px; resize: vertical; line-height: 1.45; }
-  .sheet .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
-  .btn { flex: 1; padding: 13px; border-radius: 12px; font-weight: 600; background: var(--bg); border: 1px solid var(--line); white-space: nowrap; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn.danger { color: var(--danger); }
-
-  .toast {
-    position: fixed; left: 50%; bottom: calc(var(--safe-b) + 84px); z-index: 30;
-    transform: translate(-50%, 20px); opacity: 0; transition: all .25s;
-    background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 12px; font-size: 15px;
-    display: flex; gap: 14px; align-items: center; max-width: calc(100% - 32px); pointer-events: none;
-  }
+  .toast { position: fixed; left: 50%; bottom: calc(var(--safe-b) + 84px); z-index: 30; transform: translate(-50%, 20px); opacity: 0; transition: all .25s;
+           background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 12px; font-size: 15px;
+           display: flex; gap: 14px; align-items: center; max-width: calc(100% - 32px); pointer-events: none; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-  .toast button { color: var(--accent); font-weight: 700; }
-
-  .install {
-    display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; margin-bottom: 16px;
-    border-radius: 14px; background: var(--card); box-shadow: var(--shadow); font-size: 14px; color: var(--muted);
-  }
-  .install b { color: var(--ink); }
-  .install .x { margin-left: auto; color: var(--muted); font-size: 20px; line-height: 1; padding: 0 2px; }
+  .toast button { color: var(--accent); font-weight: 700; white-space: nowrap; }
 </style>
 </head>
 <body>
 
 <main>
-  <!-- ============ GÜN ============ -->
-  <section id="view-day">
+  <!-- ================= BUGÜN ================= -->
+  <section id="view-day" class="view">
     <div id="installHint" class="install hidden">
-      <div><b>Uygulama gibi kullanmak için:</b> Safari'de alttaki <b>Paylaş</b> düğmesine dokunun, sonra <b>Ana Ekrana Ekle</b>'yi seçin.</div>
+      <div><b>Uygulama gibi kullanmak için:</b> Safari'de <b>Paylaş</b>'a dokunun, sonra <b>Ana Ekrana Ekle</b>'yi seçin.</div>
       <button class="x" id="installClose" aria-label="Kapat">×</button>
     </div>
 
     <header class="dayhead" id="dayhead">
-      <button class="navbtn" id="prevDay" aria-label="Önceki gün">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-      </button>
+      <button class="navbtn" id="prevDay" aria-label="Önceki gün"></button>
       <div class="titles">
-        <div class="rel" id="relLabel">Bugün</div>
-        <div class="date" id="dateLabel">—</div>
-        <input type="date" class="date-input" id="datePicker" aria-label="Tarih seç">
+        <div class="rel" id="dayRel">Bugün</div>
+        <div class="date" id="dayDate">—</div>
+        <input type="date" class="date-overlay" id="dayPicker" aria-label="Tarih seç">
       </div>
       <button class="todaychip hidden" id="goToday">Bugün</button>
-      <button class="navbtn" id="nextDay" aria-label="Sonraki gün">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-      </button>
+      <button class="navbtn" id="nextDay" aria-label="Sonraki gün"></button>
     </header>
 
-    <div class="progress" id="progress">
-      <div class="bar"><i id="barFill"></i></div>
-      <div class="ptext" id="pText">0/0</div>
+    <div class="progress">
+      <div class="bar"><i id="dayBar"></i></div>
+      <div class="ptext" id="dayPText"></div>
     </div>
 
-    <div class="banner hidden" id="carryBanner">
-      <span id="carryText"></span>
-      <button id="carryBtn">Bugüne taşı</button>
+    <div id="dayRoutinesWrap" class="hidden">
+      <div class="stitle"><span>Rutinler <span class="cnt" id="routineCount"></span></span><button class="lnk" id="editRoutines">Düzenle</button></div>
+      <div class="card"><ul class="list" id="dayRoutines"></ul></div>
     </div>
 
-    <div class="section-title"><span>Yapılacaklar</span></div>
+    <div id="dayOverdueWrap" class="hidden">
+      <div class="stitle"><span>Önceki günlerden kalanlar <span class="cnt" id="overdueCount"></span></span></div>
+      <div class="card"><ul class="list" id="dayOverdue"></ul></div>
+    </div>
+
+    <div class="stitle"><span>Yapılacaklar</span></div>
     <div class="card">
-      <ul class="tasks" id="taskList"></ul>
-      <div class="empty hidden" id="emptyTasks">Bu gün için henüz görev yok.</div>
-      <form class="addrow" id="addForm" autocomplete="off">
-        <span class="plus"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
-        <input id="addInput" type="text" placeholder="Yeni görev ekle" enterkeyhint="done" maxlength="300">
-        <button class="addbtn" id="addBtn" type="submit" disabled>Ekle</button>
+      <ul class="list" id="dayTasks"></ul>
+      <div class="empty hidden" id="dayTasksEmpty">Bu gün için görev yok.</div>
+      <form class="addrow" id="dayAddForm" autocomplete="off">
+        <span class="plus" id="dayPlus"></span>
+        <input id="dayAddInput" type="text" placeholder="Yeni görev ekle" enterkeyhint="done" maxlength="500">
+        <button class="addbtn" id="dayAddBtn" type="submit" disabled>Ekle</button>
       </form>
     </div>
 
-    <div class="section-title"><span>Günün notu</span><span class="saved" id="savedLabel" style="opacity:0">Kaydedildi</span></div>
+    <div class="stitle"><span>Günün notu</span><span class="saved" id="savedLabel" style="opacity:0">Kaydedildi</span></div>
     <div class="card note">
-      <textarea id="noteArea" placeholder="Bugün neler oldu? Aklındakileri buraya yaz…"></textarea>
+      <textarea id="journal" placeholder="Bugün neler oldu? Aklındakileri buraya yaz…"></textarea>
     </div>
   </section>
 
-  <!-- ============ GEÇMİŞ ============ -->
-  <section id="view-history" class="hidden">
-    <div class="pagetitle">Geçmiş</div>
-    <input class="search" id="searchInput" type="search" placeholder="Notlarda ve görevlerde ara">
-    <div class="card" id="historyList"></div>
-    <div class="empty hidden" id="historyEmpty">Henüz kayıt yok.</div>
-  </section>
-
-  <!-- ============ AYARLAR ============ -->
-  <section id="view-settings" class="hidden">
-    <div class="pagetitle">Ayarlar</div>
-    <div class="card stats" id="stats"></div>
-
-    <div class="section-title"><span>Yedekleme</span></div>
+  <!-- ================= GÖREVLER ================= -->
+  <section id="view-tasks" class="view hidden">
+    <div class="pagetitle">Görevler</div>
     <div class="card">
-      <button class="row" id="exportBtn"><span>Yedeği dışa aktar<br><span class="sub">Tüm verileri bir dosya olarak kaydet</span></span><span>↗</span></button>
-      <button class="row" id="importBtn"><span>Yedekten geri yükle<br><span class="sub">Daha önce aldığın yedeği içe aktar</span></span><span>↙</span></button>
-      <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+      <form class="addrow top" id="tqForm" autocomplete="off">
+        <span class="plus" id="tqPlus"></span>
+        <input id="tqInput" type="text" placeholder="Yeni görev" enterkeyhint="done" maxlength="500">
+        <button type="button" class="datechip" id="tqDate">Bugün</button>
+        <button class="addbtn" id="tqBtn" type="submit" disabled>Ekle</button>
+      </form>
     </div>
-    <p class="help">Verilerin yalnızca bu cihazda, uygulamanın içinde saklanır; hiçbir sunucuya gönderilmez. Ara sıra yedek alıp Dosyalar'a ya da iCloud Drive'a kaydetmen iyi olur.</p>
-
-    <div class="section-title" style="margin-top:22px"><span>Diğer</span></div>
-    <div class="card">
-      <button class="row danger" id="clearBtn"><span>Tüm verileri sil</span></button>
-    </div>
+    <input class="search" id="taskSearch" type="search" placeholder="Görevlerde ara">
+    <div class="chips" id="taskFilters"></div>
+    <div class="legend" id="legend"></div>
+    <div id="taskGroups"></div>
   </section>
+
+  <!-- ================= TOPLANTILAR ================= -->
+  <section id="view-meetings" class="view hidden">
+    <div class="titlerow"><div class="pagetitle">Toplantılar</div><button class="pillbtn" id="newMeeting">+ Yeni</button></div>
+    <input class="search" id="meetingSearch" type="search" placeholder="Toplantılarda ara">
+    <div id="meetingList"></div>
+  </section>
+
+  <!-- ================= RUTİNLER ================= -->
+  <section id="view-routines" class="view hidden">
+    <div class="titlerow"><div class="pagetitle">Rutinler</div><button class="pillbtn" id="newRoutine">+ Yeni</button></div>
+    <p class="help">Rutinler seçtiğin günlerde "Bugün" ekranına kendiliğinden gelir ve her gün ayrı ayrı işaretlenir.</p>
+    <div id="routineList"></div>
+  </section>
+
+  <!-- ================= DAHA ================= -->
+  <section id="view-more" class="view hidden">
+    <div class="pagetitle">Daha fazla</div>
+    <input class="search" id="globalSearch" type="search" placeholder="Her şeyde ara: görev, toplantı, not">
+    <div id="searchResults" class="hidden"></div>
+    <div id="moreBody"></div>
+  </section>
+
+  <!-- ================= DETAY ================= -->
+  <section id="detail" class="hidden"></section>
 </main>
 
-<nav class="tabs">
+<nav class="tabs" id="tabs">
   <div class="inner">
-    <button data-view="day" class="active">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg>
-      Gün
-    </button>
-    <button data-view="history">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
-      Geçmiş
-    </button>
-    <button data-view="settings">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-      Ayarlar
-    </button>
+    <button data-tab="day" class="active"><span data-icon="tabDay"></span>Bugün</button>
+    <button data-tab="tasks"><span data-icon="tabTasks"></span>Görevler<span class="tbadge hidden" id="badgeTasks"></span></button>
+    <button data-tab="meetings"><span data-icon="tabMeet"></span>Toplantılar</button>
+    <button data-tab="routines"><span data-icon="tabRoutine"></span>Rutinler</button>
+    <button data-tab="more"><span data-icon="tabMore"></span>Daha</button>
   </div>
 </nav>
-
-<!-- Görev düzenleme -->
-<div class="overlay hidden" id="overlay"></div>
-<div class="sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-label="Görevi düzenle">
-  <div class="grab"></div>
-  <label for="editText">Görev</label>
-  <input id="editText" type="text" maxlength="300">
-  <label for="editNote">Not</label>
-  <textarea id="editNote" placeholder="Bu görevle ilgili not ekle…"></textarea>
-  <div class="actions">
-    <button class="btn" id="moveTomorrow">Yarına taşı</button>
-    <button class="btn danger" id="deleteTask">Sil</button>
-  </div>
-  <div class="actions">
-    <button class="btn primary" id="saveTask">Kaydet</button>
-  </div>
-</div>
 
 <div class="toast" id="toast"><span id="toastText"></span><button id="toastAction" class="hidden">Geri al</button></div>
 
 <script>
 (() => {
-  'use strict';
+'use strict';
 
-  // ================= Veri =================
-  const KEY = 'gunluk.v1';
-  const store = {
-    get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
-    set(v) { try { localStorage.setItem(KEY, v); return true; } catch (e) { return false; } }
+/* =====================================================================
+   Simgeler
+   ===================================================================== */
+const S = (d, w = 2) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  check: S('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 3.5),
+  chevL: S('<path d="M15 18l-6-6 6-6"/>', 2.4),
+  chevR: S('<path d="M9 18l6-6-6-6"/>', 2.4),
+  plus: S('<path d="M12 5v14M5 12h14"/>', 2.4),
+  trash: S('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/>'),
+  x: S('<path d="M6 6l12 12M18 6L6 18"/>', 2.2),
+  star: S('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'),
+  note: S('<path d="M5 6h14M5 11h14M5 16h9"/>'),
+  sub: S('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
+  chat: S('<path d="M5 5h14v10H9l-4 4z"/>'),
+  people: S('<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0111 0M16 5.5a3 3 0 010 5.5M17.5 14a5 5 0 013 5"/>'),
+  toTask: S('<path d="M4 12h11M11 7l5 5-5 5"/><path d="M20 5v14"/>'),
+  clock: S('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  repeat: S('<path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 01-3 3H4"/>'),
+  tabDay: S('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/>'),
+  tabTasks: S('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'),
+  tabMeet: S('<rect x="3.5" y="4" width="17" height="13" rx="3"/><path d="M8 21h8M12 17v4M7.5 9h9M7.5 12.5h5"/>'),
+  tabRoutine: S('<path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 01-3 3H4"/>'),
+  tabMore: S('<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>', 2.2)
+};
+
+/* =====================================================================
+   Yardımcılar
+   ===================================================================== */
+const $ = (id) => document.getElementById(id);
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const k in props) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else if (k === 'value') e.value = v;
+    else if (typeof v === 'boolean') e[k] = v;
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    e.append(c instanceof Node ? c : String(c));
+  }
+  return e;
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const norm = (s) => (s || '').toLocaleLowerCase('tr-TR');
+
+const pad = (n) => String(n).padStart(2, '0');
+const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseKey = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const todayKey = () => keyOf(new Date());
+const shift = (k, n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
+const daysBetween = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 86400000);
+const WD = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+const WD_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+const fmtLong = (k) => parseKey(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
+function fmtShort(k) {
+  const d = parseKey(k);
+  const o = { day: 'numeric', month: 'short' };
+  if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+  return d.toLocaleDateString('tr-TR', o);
+}
+const fmtFull = (k) => parseKey(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'short' });
+const fmtTime = (ms) => new Date(ms).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+function relDay(k) {
+  const d = daysBetween(todayKey(), k);
+  if (d === 0) return 'Bugün';
+  if (d === 1) return 'Yarın';
+  if (d === -1) return 'Dün';
+  return fmtShort(k);
+}
+function relLabel(k) {
+  const d = daysBetween(todayKey(), k);
+  if (d === 0) return 'Bugün';
+  if (d === -1) return 'Dün';
+  if (d === 1) return 'Yarın';
+  const base = d < 0 ? `${-d} gün önce` : `${d} gün sonra`;
+  const y = parseKey(k).getFullYear();
+  return y !== new Date().getFullYear() ? `${base} · ${y}` : base;
+}
+function autosize(ta, min) {
+  if (!ta) return;
+  const b = ta.offsetHeight - ta.clientHeight;
+  ta.style.height = 'auto';
+  ta.style.height = Math.max(min || 0, ta.scrollHeight + (b > 0 ? b : 0)) + 'px';
+}
+function focusKey(fk, atEnd) {
+  const n = document.querySelector(`[data-fk="${fk}"]`);
+  if (!n) return;
+  n.focus({ preventScroll: false });
+  if (atEnd) { try { const l = n.value.length; n.setSelectionRange(l, l); } catch (e) {} }
+}
+
+/* =====================================================================
+   Veri
+   ===================================================================== */
+const KEY = 'gunluk.v1';
+function defaults() {
+  return { version: 2, tasks: [], routines: [], routineLog: {}, journal: {}, meetings: [], settings: { warnDays: 3, alertDays: 7 } };
+}
+function fixTask(t) {
+  if (!t.id) t.id = uid();
+  t.title = t.title || '';
+  t.details = t.details || '';
+  if (!Array.isArray(t.subtasks)) t.subtasks = [];
+  if (!Array.isArray(t.updates)) t.updates = [];
+  if (!Array.isArray(t.tags)) t.tags = [];
+  t.priority = t.priority === 'high' ? 'high' : 'normal';
+  if (t.date === undefined) t.date = null;
+  if (!t.createdAt) t.createdAt = Date.now();
+  if (!t.createdDay) t.createdDay = t.date || keyOf(new Date(t.createdAt));
+  t.done = !!t.done;
+  if (t.done && !t.doneDay) t.doneDay = t.doneAt ? keyOf(new Date(t.doneAt)) : (t.date || t.createdDay);
+  return t;
+}
+function normalize(s) {
+  const d = defaults();
+  const n = Object.assign(d, s || {});
+  n.version = 2;
+  n.settings = Object.assign(defaults().settings, (s && s.settings) || {});
+  for (const k of ['tasks', 'routines', 'meetings']) if (!Array.isArray(n[k])) n[k] = [];
+  for (const k of ['routineLog', 'journal']) if (!n[k] || typeof n[k] !== 'object') n[k] = {};
+  n.tasks.forEach(fixTask);
+  n.meetings.forEach((m) => {
+    if (!m.id) m.id = uid();
+    if (!Array.isArray(m.items)) m.items = [];
+    m.items.forEach((it) => { if (!it.id) it.id = uid(); it.text = it.text || ''; });
+    m.title = m.title || ''; m.notes = m.notes || ''; m.attendees = m.attendees || '';
+    m.date = m.date || todayKey(); m.createdAt = m.createdAt || Date.now();
+  });
+  n.routines.forEach((r) => {
+    if (!r.id) r.id = uid();
+    if (!Array.isArray(r.days)) r.days = [0, 1, 2, 3, 4, 5, 6];
+    if (r.active == null) r.active = true;
+    r.title = r.title || ''; r.details = r.details || ''; r.time = r.time || '';
+    r.createdDay = r.createdDay || todayKey();
+  });
+  return n;
+}
+// İlk sürümdeki (gün bazlı) veriyi yeni yapıya çevirir
+function fromV1(s) {
+  const n = defaults();
+  for (const [k, d] of Object.entries(s.days || {})) {
+    if (d.note) n.journal[k] = d.note;
+    for (const t of d.tasks || []) {
+      const origin = t.carriedFrom || k;
+      n.tasks.push(fixTask({
+        id: t.id || uid(), title: t.text || '', details: t.note || '',
+        date: t.done ? k : origin, createdDay: origin,
+        createdAt: t.createdAt || parseKey(origin).getTime(),
+        done: !!t.done, doneAt: t.doneAt || null,
+        doneDay: t.done ? (t.doneAt ? keyOf(new Date(t.doneAt)) : k) : null
+      }));
+    }
+  }
+  return n;
+}
+let migratedNotice = false;
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) {}
+  if (!raw) return defaults();
+  let s;
+  try { s = JSON.parse(raw); } catch (e) { return defaults(); }
+  if (s && s.days && s.version !== 2) {
+    try { localStorage.setItem(KEY + '.backup', raw); } catch (e) {}
+    s = fromV1(s);
+    migratedNotice = true;
+  }
+  return normalize(s);
+}
+let state = load();
+
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer); saveTimer = null;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch (e) { toast('Kaydedilemedi: depolama alanı dolu olabilir'); }
+}
+function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 350); }
+function flush() { if (saveTimer) save(); }
+
+/* ---------- Görev mantığı ---------- */
+const taskById = (id) => state.tasks.find((t) => t.id === id);
+const meetingById = (id) => state.meetings.find((m) => m.id === id);
+const routineById = (id) => state.routines.find((r) => r.id === id);
+
+function newTask(title, date) {
+  const t = fixTask({ id: uid(), title, date: date || null, createdDay: todayKey(), createdAt: Date.now(), done: false });
+  state.tasks.push(t);
+  return t;
+}
+// Görev kaç gündür bekliyor? (tarihi gelmediyse beklemiyor sayılır)
+function ageOf(t) {
+  if (t.done) return 0;
+  const today = todayKey();
+  let start = t.createdDay;
+  if (t.date && t.date > start) start = t.date;
+  if (start >= today) return 0;
+  return daysBetween(start, today);
+}
+function ageLevel(t) {
+  const a = ageOf(t);
+  if (a > state.settings.alertDays) return 2;
+  if (a > state.settings.warnDays) return 1;
+  return 0;
+}
+const sortOpen = (a, b) => ((b.priority === 'high') - (a.priority === 'high')) || (ageOf(b) - ageOf(a)) || (a.createdAt - b.createdAt);
+const sortDone = (a, b) => (a.doneAt || 0) - (b.doneAt || 0);
+
+function toggleTask(id) {
+  const t = taskById(id);
+  if (!t) return;
+  t.done = !t.done;
+  if (t.done) { t.doneAt = Date.now(); t.doneDay = todayKey(); }
+  else { t.doneAt = null; t.doneDay = null; }
+  save(); render();
+}
+function deleteTask(id) {
+  const i = state.tasks.findIndex((t) => t.id === id);
+  if (i < 0) return;
+  const [t] = state.tasks.splice(i, 1);
+  save();
+  const top = stack[stack.length - 1];
+  if (top && top.type === 'task' && top.id === id) history.back(); else render();
+  toast('Görev silindi', () => { state.tasks.splice(i, 0, t); save(); render(); });
+}
+function allTags() {
+  const s = new Set();
+  state.tasks.forEach((t) => t.tags.forEach((g) => s.add(g)));
+  return [...s].sort((a, b) => a.localeCompare(b, 'tr'));
+}
+function matchTask(t, q) {
+  return norm([t.title, t.details, t.tags.join(' '), t.subtasks.map((s) => s.text).join(' '), t.updates.map((u) => u.text).join(' ')].join(' ')).includes(q);
+}
+
+/* ---------- Rutin mantığı ---------- */
+const routineDone = (r, k) => !!(state.routineLog[k] && state.routineLog[k][r.id]);
+const scheduledOn = (r, k) => r.days.includes(parseKey(k).getDay()) && k >= r.createdDay;
+function routinesForDay(k) {
+  return state.routines.filter((r) => r.active && scheduledOn(r, k))
+    .sort((a, b) => (a.time || '99').localeCompare(b.time || '99') || a.title.localeCompare(b.title, 'tr'));
+}
+function toggleRoutine(r, k) {
+  const log = state.routineLog[k] || (state.routineLog[k] = {});
+  if (log[r.id]) delete log[r.id]; else log[r.id] = Date.now();
+  if (!Object.keys(log).length) delete state.routineLog[k];
+  save(); render();
+}
+function scheduleText(r) {
+  const d = [...r.days].sort();
+  let s;
+  if (d.length === 7) s = 'Her gün';
+  else if (d.join() === '1,2,3,4,5') s = 'Hafta içi';
+  else if (d.join() === '0,6') s = 'Hafta sonu';
+  else if (!d.length) s = 'Gün seçilmedi';
+  else s = WD_ORDER.filter((x) => d.includes(x)).map((x) => WD[x]).join(', ');
+  return r.time ? `${s} · ${r.time}` : s;
+}
+function streak(r) {
+  let k = todayKey(), n = 0;
+  if (!routineDone(r, k)) k = shift(k, -1);
+  for (let i = 0; i < 400; i++) {
+    if (k < r.createdDay) break;
+    if (scheduledOn(r, k)) { if (routineDone(r, k)) n++; else break; }
+    k = shift(k, -1);
+  }
+  return n;
+}
+
+/* ---------- Toplantı mantığı ---------- */
+function itemLinkedTask(it) { return it.taskId ? taskById(it.taskId) : null; }
+function itemDone(it) { const t = itemLinkedTask(it); return t ? t.done : !!it.done; }
+function itemToTask(m, it) {
+  if (itemLinkedTask(it) || !it.text.trim()) return null;
+  const t = newTask(it.text.trim(), todayKey());
+  t.source = { meetingId: m.id, itemId: it.id };
+  if (it.done) { t.done = true; t.doneAt = Date.now(); t.doneDay = todayKey(); }
+  it.taskId = t.id;
+  return t;
+}
+function matchMeeting(m, q) {
+  return norm([m.title, m.attendees, m.notes, m.items.map((i) => i.text).join(' ')].join(' ')).includes(q);
+}
+
+/* =====================================================================
+   Yönlendirme
+   ===================================================================== */
+let tab = 'day';
+let curDay = todayKey();
+const stack = [];         // açık detay sayfaları
+let mSelect = null;       // toplantı seçim modu
+let lastDetailKey = null;
+let tabScroll = 0;
+let taskFilter = 'open', taskTag = null, tqDate = 'today';
+
+function setTab(t) {
+  flush();
+  tab = t;
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  render();
+  window.scrollTo(0, 0);
+}
+function openDetail(type, id, focus) {
+  flush();
+  mSelect = null;
+  if (!stack.length) tabScroll = window.scrollY;
+  stack.push({ type, id });
+  history.pushState({ d: stack.length }, '');
+  render();
+  window.scrollTo(0, 0);
+  if (focus) focusKey(focus, true); // aynı dokunuşta odakla ki iPhone klavyeyi açsın
+}
+window.addEventListener('popstate', () => {
+  if (!stack.length) return;
+  flush();
+  const top = stack.pop();
+  mSelect = null;
+  cleanupDetail(top);
+  render();
+  if (!stack.length) window.scrollTo(0, tabScroll);
+});
+function cleanupDetail(d) {
+  if (d.type === 'meeting') {
+    const m = meetingById(d.id);
+    if (m && !m.title.trim() && !m.notes.trim() && !m.attendees.trim() && m.items.every((i) => !i.text.trim())) {
+      state.meetings = state.meetings.filter((x) => x !== m); save();
+    } else if (m) {
+      // boş maddeleri temizle (en az bir tane kalsın)
+      const filled = m.items.filter((i) => i.text.trim() || i.taskId);
+      if (filled.length !== m.items.length) { m.items = filled.length ? filled : [m.items[0]]; save(); }
+    }
+  }
+  if (d.type === 'routine') {
+    const r = routineById(d.id);
+    if (r && !r.title.trim()) { state.routines = state.routines.filter((x) => x !== r); save(); }
+  }
+}
+
+function render() {
+  const ae = document.activeElement;
+  const fk = ae && ae.dataset ? ae.dataset.fk : null;
+  let ss = null, se = null;
+  try { ss = ae.selectionStart; se = ae.selectionEnd; } catch (e) {}
+  const sy = window.scrollY;
+
+  const d = stack[stack.length - 1];
+  const dk = d ? d.type + ':' + d.id : null;
+  $('detail').classList.toggle('hidden', !d);
+  $('tabs').classList.toggle('hidden', !!d);
+  for (const v of ['day', 'tasks', 'meetings', 'routines', 'more']) $('view-' + v).classList.toggle('hidden', !!d || v !== tab);
+
+  if (d) renderDetail(d);
+  else if (tab === 'day') renderDay();
+  else if (tab === 'tasks') renderTasks();
+  else if (tab === 'meetings') renderMeetings();
+  else if (tab === 'routines') renderRoutines();
+  else renderMore();
+
+  updateBadge();
+
+  if (d && dk === lastDetailKey) window.scrollTo(0, sy);
+  lastDetailKey = dk;
+  if (fk) {
+    const n = document.querySelector(`[data-fk="${fk}"]`);
+    if (n && n !== document.activeElement) {
+      n.focus({ preventScroll: true });
+      try { if (ss != null) n.setSelectionRange(ss, se); } catch (e) {}
+    }
+  }
+}
+function updateBadge() {
+  const n = state.tasks.filter((t) => !t.done && ageLevel(t) > 0).length;
+  const b = $('badgeTasks');
+  b.textContent = n; b.classList.toggle('hidden', n === 0);
+}
+
+/* =====================================================================
+   Ortak satırlar
+   ===================================================================== */
+function taskRow(t, o = {}) {
+  const lvl = t.done ? 0 : ageLevel(t), age = ageOf(t);
+  const meta = [];
+  if (t.priority === 'high' && !t.done) meta.push(h('span', { class: 'm hi', html: ICON.star }, 'Önemli'));
+  if (o.showDate) meta.push(h('span', { class: 'm' }, t.date ? relDay(t.date) : 'Tarihsiz'));
+  if (t.subtasks.length) meta.push(h('span', { class: 'm', html: ICON.sub }, `${t.subtasks.filter((s) => s.done).length}/${t.subtasks.length}`));
+  if (t.details.trim()) meta.push(h('span', { class: 'm', html: ICON.note, title: 'Açıklama var' }));
+  if (t.updates.length) meta.push(h('span', { class: 'm', html: ICON.chat }, String(t.updates.length)));
+  if (t.source && t.source.meetingId) {
+    const m = meetingById(t.source.meetingId);
+    if (m) meta.push(h('span', { class: 'm', html: ICON.people }, m.title || 'Toplantı'));
+  }
+  t.tags.forEach((g) => meta.push(h('span', { class: 'tag' }, '#' + g)));
+  if (!t.done && age >= 1) meta.push(h('span', { class: 'm age' + (lvl ? ' l' + lvl : '') }, `${age} gündür bekliyor`));
+  if (t.done && o.showDone && t.doneDay) meta.push(h('span', { class: 'm' }, `✓ ${relDay(t.doneDay)}`));
+
+  return h('li', { class: `task${t.done ? ' done' : ''}${lvl ? ' age' + lvl : ''}` },
+    h('button', { class: 'check' + (t.done ? ' on' : ''), html: ICON.check, 'aria-label': t.done ? 'Tamamlanmadı yap' : 'Tamamlandı yap', onclick: () => toggleTask(t.id) }),
+    h('button', { class: 'tbody', onclick: () => openDetail('task', t.id) },
+      h('div', { class: 'ttext' }, t.title || '(Başlıksız görev)'),
+      meta.length ? h('div', { class: 'tmeta' }, meta) : null));
+}
+function routineRow(r, k, opts = {}) {
+  const done = routineDone(r, k), future = k > todayKey();
+  const meta = [];
+  if (opts.schedule) meta.push(h('span', { class: 'm', html: ICON.repeat }, scheduleText(r)));
+  else if (r.time) meta.push(h('span', { class: 'm', html: ICON.clock }, r.time));
+  if (r.details.trim()) meta.push(h('span', { class: 'm', html: ICON.note }));
+  if (!r.active) meta.push(h('span', { class: 'm' }, 'Duraklatıldı'));
+  const st = streak(r);
+  if (opts.schedule && st >= 2) meta.push(h('span', { class: 'streak' }, `${st} gün seri`));
+  const canCheck = r.active && scheduledOn(r, k) && !future;
+  return h('li', { class: 'rrow' + (done ? ' done' : '') },
+    h('button', { class: 'check' + (done ? ' on' : ''), html: ICON.check, disabled: !canCheck, 'aria-label': 'Rutini işaretle', onclick: () => toggleRoutine(r, k) }),
+    h('button', { class: 'tbody', onclick: () => openDetail('routine', r.id) },
+      h('div', { class: 'ttext' }, r.title || '(Adsız rutin)'),
+      meta.length ? h('div', { class: 'tmeta' }, meta) : null,
+      opts.dots ? weekDots(r) : null));
+}
+function weekDots(r) {
+  const today = todayKey(), box = h('div', { class: 'dots' });
+  for (let i = 6; i >= 0; i--) {
+    const k = shift(today, -i);
+    let c = 'dot off';
+    if (scheduledOn(r, k)) c = routineDone(r, k) ? 'dot ok' : (k < today ? 'dot miss' : 'dot s');
+    box.append(h('i', { class: c, title: fmtShort(k) }));
+  }
+  return box;
+}
+function stitle(text, right) { return h('div', { class: 'stitle' }, h('span', null, text), right || null); }
+function field(label, ...value) { return h('div', { class: 'field' }, h('div', { class: 'fl' }, label), h('div', { class: 'fv' }, value)); }
+function highlight(text, q) {
+  const frag = document.createDocumentFragment();
+  if (!q) { frag.append(text); return frag; }
+  const low = norm(text);
+  let i = 0, j;
+  while ((j = low.indexOf(q, i)) !== -1) {
+    frag.append(text.slice(i, j), h('mark', null, text.slice(j, j + q.length)));
+    i = j + q.length;
+  }
+  frag.append(text.slice(i));
+  return frag;
+}
+function snippet(text, q, len = 120) {
+  const t = (text || '').replace(/\s+/g, ' ').trim();
+  if (!q) return t.slice(0, len);
+  const i = norm(t).indexOf(q);
+  if (i < 0) return t.slice(0, len);
+  const s = Math.max(0, i - 40);
+  return (s > 0 ? '…' : '') + t.slice(s, s + len);
+}
+
+/* =====================================================================
+   BUGÜN
+   ===================================================================== */
+function renderDay() {
+  const k = curDay, today = todayKey(), isToday = k === today;
+  $('dayRel').textContent = relLabel(k);
+  $('dayDate').textContent = fmtLong(k);
+  $('dayPicker').value = k;
+  $('goToday').classList.toggle('hidden', isToday);
+
+  // rutinler
+  const routines = routinesForDay(k);
+  const rl = $('dayRoutines'); rl.textContent = '';
+  routines.forEach((r) => rl.append(routineRow(r, k)));
+  $('dayRoutinesWrap').classList.toggle('hidden', !routines.length);
+  const rDone = routines.filter((r) => routineDone(r, k)).length;
+  $('routineCount').textContent = routines.length ? `${rDone}/${routines.length}` : '';
+
+  // görevler
+  const main = [], overdue = [];
+  for (const t of state.tasks) {
+    if (t.date === k) main.push(t);
+    else if (t.done && t.doneDay === k) main.push(t);
+    else if (isToday && !t.done && t.date && t.date < today) overdue.push(t);
+  }
+  const ol = $('dayOverdue'); ol.textContent = '';
+  overdue.sort(sortOpen).forEach((t) => ol.append(taskRow(t, { showDate: true })));
+  $('dayOverdueWrap').classList.toggle('hidden', !overdue.length);
+  $('overdueCount').textContent = overdue.length || '';
+
+  const open = main.filter((t) => !t.done).sort(sortOpen), done = main.filter((t) => t.done).sort(sortDone);
+  const tl = $('dayTasks'); tl.textContent = '';
+  [...open, ...done].forEach((t) => tl.append(taskRow(t, { showDate: t.date !== k && !!t.date })));
+  $('dayTasksEmpty').classList.toggle('hidden', main.length > 0);
+
+  const total = routines.length + main.length, dn = rDone + done.length;
+  $('dayPText').textContent = total ? `${dn}/${total} tamamlandı` : 'Plan yok';
+  $('dayBar').style.width = total ? `${(dn / total) * 100}%` : '0';
+
+  const j = $('journal');
+  if (document.activeElement !== j) j.value = state.journal[k] || '';
+  autosize(j, 120);
+}
+function goDay(k) { flush(); curDay = k; render(); window.scrollTo(0, 0); }
+
+/* =====================================================================
+   GÖREVLER
+   ===================================================================== */
+function renderTasks() {
+  const q = norm($('taskSearch').value.trim());
+  const today = todayKey();
+  const open = state.tasks.filter((t) => !t.done);
+  const st = state.settings;
+  const counts = {
+    open: open.length,
+    waiting: open.filter((t) => ageLevel(t) > 0).length,
+    important: open.filter((t) => t.priority === 'high').length,
+    nodate: open.filter((t) => !t.date).length,
+    done: state.tasks.length - open.length
   };
+  const fl = $('taskFilters'); fl.textContent = '';
+  [['open', 'Açık'], ['waiting', 'Bekleyen'], ['important', 'Önemli'], ['nodate', 'Tarihsiz'], ['done', 'Tamamlanan']].forEach(([id, label]) => {
+    fl.append(h('button', { class: 'chip' + (taskFilter === id ? ' on' : '') + (id === 'waiting' && counts.waiting ? ' warn' : ''), onclick: () => { taskFilter = id; if (id === 'nodate') setTq('none'); renderTasks(); } },
+      label, h('span', { class: 'n' }, counts[id])));
+  });
+  const tags = allTags();
+  if (taskTag && !tags.includes(taskTag)) taskTag = null;
+  tags.forEach((g) => fl.append(h('button', { class: 'chip' + (taskTag === g ? ' on' : ''), onclick: () => { taskTag = taskTag === g ? null : g; renderTasks(); } }, '#' + g)));
 
-  function load() {
-    try {
-      const s = JSON.parse(store.get());
-      if (s && typeof s === 'object' && s.days) return s;
-    } catch (e) {}
-    return { version: 1, days: {} };
-  }
-  let state = load();
+  $('legend').textContent = '';
+  $('legend').append(
+    h('span', null, h('i', { style: 'background:var(--warn-bg);box-shadow:inset 3px 0 0 var(--warn)' }), `${st.warnDays} günden fazla bekleyen`),
+    h('span', null, h('i', { style: 'background:var(--alert-bg);box-shadow:inset 3px 0 0 var(--alert)' }), `${st.alertDays} günden fazla`));
+  $('legend').classList.toggle('hidden', taskFilter === 'done');
 
-  function save() {
-    // Boş günleri temizle
-    for (const k of Object.keys(state.days)) {
-      const d = state.days[k];
-      if (!d.note && (!d.tasks || d.tasks.length === 0)) delete state.days[k];
-    }
-    if (!store.set(JSON.stringify(state))) toast('Kaydedilemedi: depolama alanı dolu olabilir');
-  }
+  let list = taskFilter === 'done' ? state.tasks.filter((t) => t.done) : open;
+  if (taskFilter === 'waiting') list = list.filter((t) => ageLevel(t) > 0);
+  if (taskFilter === 'important') list = list.filter((t) => t.priority === 'high');
+  if (taskFilter === 'nodate') list = list.filter((t) => !t.date);
+  if (taskTag) list = list.filter((t) => t.tags.includes(taskTag));
+  if (q) list = list.filter((t) => matchTask(t, q));
 
-  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-
-  // ================= Tarih =================
-  const pad = (n) => String(n).padStart(2, '0');
-  const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const parseKey = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
-  const todayKey = () => keyOf(new Date());
-  const shift = (k, n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
-  const daysBetween = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 86400000);
-
-  const fmtLong = (k) => parseKey(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
-  const fmtFull = (k) => parseKey(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'short' });
-  function relLabel(k) {
-    const diff = daysBetween(todayKey(), k);
-    if (diff === 0) return 'Bugün';
-    if (diff === -1) return 'Dün';
-    if (diff === 1) return 'Yarın';
-    const y = parseKey(k).getFullYear();
-    const base = diff < 0 ? `${-diff} gün önce` : `${diff} gün sonra`;
-    return y !== new Date().getFullYear() ? `${base} · ${y}` : base;
+  const groups = [];
+  if (taskFilter === 'open') {
+    groups.push(['Gecikenler', list.filter((t) => t.date && t.date < today).sort(sortOpen)]);
+    groups.push(['Bugün', list.filter((t) => t.date === today).sort(sortOpen)]);
+    groups.push(['Yaklaşan', list.filter((t) => t.date && t.date > today).sort((a, b) => a.date.localeCompare(b.date) || sortOpen(a, b))]);
+    groups.push(['Tarihsiz', list.filter((t) => !t.date).sort(sortOpen)]);
+  } else if (taskFilter === 'waiting') {
+    groups.push(['En uzun bekleyenler üstte', list.sort((a, b) => ageOf(b) - ageOf(a))]);
+  } else if (taskFilter === 'done') {
+    groups.push(['Son tamamlananlar', list.sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)).slice(0, 300)]);
+  } else {
+    groups.push(['', list.sort(sortOpen)]);
   }
 
-  function getDay(k, create) {
-    if (!state.days[k]) {
-      if (!create) return { note: '', tasks: [] };
-      state.days[k] = { note: '', tasks: [] };
-    }
-    if (!state.days[k].tasks) state.days[k].tasks = [];
-    return state.days[k];
+  const box = $('taskGroups'); box.textContent = '';
+  let any = false;
+  for (const [title, items] of groups) {
+    if (!items.length) continue;
+    any = true;
+    if (title) box.append(stitle(title, h('span', { class: 'cnt' }, items.length)));
+    const ul = h('ul', { class: 'list' });
+    items.forEach((t) => ul.append(taskRow(t, { showDate: taskFilter !== 'done', showDone: taskFilter === 'done' })));
+    box.append(h('div', { class: 'card' }, ul));
   }
-
-  // ================= DOM =================
-  const $ = (id) => document.getElementById(id);
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-
-  let current = todayKey();
-  let view = 'day';
-  let editingId = null;
-
-  const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-
-  // ================= Gün görünümü =================
-  function renderDay() {
-    const day = getDay(current, false);
-    const isToday = current === todayKey();
-
-    $('relLabel').textContent = relLabel(current);
-    $('dateLabel').textContent = fmtLong(current);
-    $('datePicker').value = current;
-    $('goToday').classList.toggle('hidden', isToday);
-
-    // görevler: yapılmamışlar üstte
-    const tasks = [...day.tasks].sort((a, b) => (a.done - b.done) || ((a.done ? (a.doneAt || 0) - (b.doneAt || 0) : 0)));
-    const list = $('taskList');
-    list.textContent = '';
-    for (const t of tasks) {
-      const li = el('li', 'task' + (t.done ? ' done' : ''));
-      li.dataset.id = t.id;
-      const chk = el('button', 'check');
-      chk.setAttribute('aria-label', t.done ? 'Tamamlanmadı olarak işaretle' : 'Tamamlandı olarak işaretle');
-      chk.innerHTML = CHECK_SVG;
-      chk.addEventListener('click', () => toggle(t.id));
-      const body = el('button', 'tbody');
-      body.appendChild(el('div', 'ttext', t.text));
-      body.appendChild(el('div', 'tnote', t.note || ''));
-      const meta = [];
-      if (t.carriedFrom) meta.push(`↪ ${parseKey(t.carriedFrom).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} tarihinden taşındı`);
-      body.appendChild(el('div', 'tmeta', meta.join(' · ')));
-      body.addEventListener('click', () => openSheet(t.id));
-      li.append(chk, body);
-      list.appendChild(li);
-    }
-    $('emptyTasks').classList.toggle('hidden', tasks.length > 0);
-
-    const done = tasks.filter(t => t.done).length;
-    $('pText').textContent = tasks.length ? `${done}/${tasks.length} tamamlandı` : 'Görev yok';
-    $('barFill').style.width = tasks.length ? `${(done / tasks.length) * 100}%` : '0';
-
-    // not
-    const na = $('noteArea');
-    if (document.activeElement !== na) na.value = day.note || '';
-    autosize(na);
-
-    // önceki günlerden kalanlar
-    const leftovers = isToday ? collectLeftovers() : [];
-    $('carryBanner').classList.toggle('hidden', leftovers.length === 0);
-    if (leftovers.length) $('carryText').textContent = `Önceki günlerden ${leftovers.length} tamamlanmamış görev var.`;
+  if (!any) {
+    const msg = q ? 'Sonuç bulunamadı.' : taskFilter === 'waiting' ? `${st.warnDays} günden fazla bekleyen görev yok. Harika!` : taskFilter === 'done' ? 'Henüz tamamlanan görev yok.' : 'Burada görev yok.';
+    box.append(h('div', { class: 'empty' }, msg));
   }
+}
+function setTq(v) {
+  tqDate = v;
+  $('tqDate').textContent = { today: 'Bugün', tomorrow: 'Yarın', none: 'Tarihsiz' }[v];
+}
 
-  function collectLeftovers() {
-    const t = todayKey();
-    const out = [];
-    for (const k of Object.keys(state.days)) {
-      if (k >= t) continue;
-      for (const task of state.days[k].tasks || []) if (!task.done) out.push({ k, task });
-    }
-    return out;
+/* =====================================================================
+   TOPLANTILAR
+   ===================================================================== */
+function renderMeetings() {
+  const q = norm($('meetingSearch').value.trim());
+  const list = state.meetings.filter((m) => !q || matchMeeting(m, q))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+  const box = $('meetingList'); box.textContent = '';
+  if (!list.length) {
+    box.append(h('div', { class: 'empty' }, q ? 'Sonuç bulunamadı.' : 'Henüz toplantı notu yok. "+ Yeni" ile başlayabilirsin.'));
+    return;
   }
+  const card = h('div', { class: 'card' });
+  for (const m of list) {
+    const items = m.items.filter((i) => i.text.trim());
+    const openN = items.filter((i) => !itemDone(i)).length;
+    const taskN = items.filter((i) => itemLinkedTask(i)).length;
+    const sub = [fmtFull(m.date)];
+    if (m.attendees.trim()) sub.push(m.attendees.trim());
+    const stats = [`${items.length} madde`];
+    if (openN) stats.push(`${openN} açık`);
+    if (taskN) stats.push(`${taskN} görev`);
+    card.append(h('button', { class: 'linkrow', onclick: () => openDetail('meeting', m.id) },
+      h('div', { style: 'min-width:0' },
+        h('div', { style: 'font-weight:600' }, highlight(m.title || 'Adsız toplantı', q)),
+        h('div', { class: 'sub' }, sub.join(' · ')),
+        h('div', { class: 'sub' }, stats.join(' · '))),
+      h('span', { html: ICON.chevR })));
+  }
+  box.append(card);
+}
+function newMeeting() {
+  const m = { id: uid(), title: '', date: todayKey(), attendees: '', items: [{ id: uid(), text: '', done: false }], notes: '', createdAt: Date.now() };
+  state.meetings.push(m); save();
+  openDetail('meeting', m.id, 'mtitle');
+}
 
-  function carryOver() {
-    const t = todayKey();
-    const items = collectLeftovers();
-    const today = getDay(t, true);
-    for (const { k, task } of items) {
-      state.days[k].tasks = state.days[k].tasks.filter(x => x.id !== task.id);
-      today.tasks.push({ ...task, carriedFrom: task.carriedFrom || k });
-    }
-    save(); renderDay();
-    toast(`${items.length} görev bugüne taşındı`);
+/* =====================================================================
+   RUTİNLER
+   ===================================================================== */
+function renderRoutines() {
+  const box = $('routineList'); box.textContent = '';
+  const list = [...state.routines].sort((a, b) => (b.active - a.active) || (a.time || '99').localeCompare(b.time || '99') || a.title.localeCompare(b.title, 'tr'));
+  if (!list.length) {
+    box.append(h('div', { class: 'card' }, h('div', { class: 'empty' }, 'Henüz rutin yok. Örneğin "Sabah DB yedeği al" rutinini hafta içi her gün 09:00 için ekleyebilirsin.')));
+    return;
   }
+  const ul = h('ul', { class: 'list' });
+  list.forEach((r) => ul.append(routineRow(r, todayKey(), { schedule: true, dots: true })));
+  box.append(stitle('Bugün işaretle · son 7 gün'), h('div', { class: 'card' }, ul));
+}
+function newRoutine() {
+  const r = { id: uid(), title: '', details: '', days: [1, 2, 3, 4, 5], time: '', active: true, createdDay: todayKey(), createdAt: Date.now() };
+  state.routines.push(r); save();
+  openDetail('routine', r.id, 'rtitle');
+}
 
-  function addTask(text) {
-    text = text.trim();
-    if (!text) return;
-    getDay(current, true).tasks.push({ id: uid(), text, note: '', done: false, createdAt: Date.now() });
-    save(); renderDay();
-  }
+/* =====================================================================
+   DAHA
+   ===================================================================== */
+function renderMore() {
+  const q = norm($('globalSearch').value.trim());
+  const res = $('searchResults'), body = $('moreBody');
+  res.classList.toggle('hidden', !q); body.classList.toggle('hidden', !!q);
+  if (q) { renderSearch(q); return; }
 
-  function findTask(id) {
-    const day = getDay(current, false);
-    return day.tasks.find(t => t.id === id);
-  }
+  body.textContent = '';
+  const today = todayKey(), weekAgo = shift(today, -6);
+  const open = state.tasks.filter((t) => !t.done);
+  const tr = routinesForDay(today);
+  const openItems = state.meetings.reduce((n, m) => n + m.items.filter((i) => i.text.trim() && !itemDone(i)).length, 0);
+  const stat = (n, l, cls) => h('div', null, h('b', { class: cls || '' }, n), h('span', null, l));
+  body.append(h('div', { class: 'card stats' },
+    stat(open.length, 'açık görev'),
+    stat(open.filter((t) => ageLevel(t) > 0).length, 'bekleyen', 'w'),
+    stat(state.tasks.filter((t) => t.done && t.doneDay >= weekAgo).length, 'son 7 günde biten'),
+    stat(`${tr.filter((r) => routineDone(r, today)).length}/${tr.length}`, 'bugünkü rutin'),
+    stat(state.meetings.length, 'toplantı'),
+    stat(openItems, 'açık toplantı maddesi')));
 
-  function toggle(id) {
-    const t = findTask(id);
-    if (!t) return;
-    t.done = !t.done;
-    t.doneAt = t.done ? Date.now() : undefined;
-    save(); renderDay();
-  }
+  // Geçmiş
+  const days = new Set(Object.keys(state.journal));
+  Object.keys(state.routineLog).forEach((k) => days.add(k));
+  state.tasks.forEach((t) => { if (t.doneDay) days.add(t.doneDay); if (t.date && t.date <= today) days.add(t.date); });
+  const keys = [...days].filter((k) => k <= today).sort().reverse();
+  body.append(stitle('Geçmiş günler'));
+  const hc = h('div', { class: 'card' });
+  if (!keys.length) hc.append(h('div', { class: 'empty' }, 'Henüz kayıt yok.'));
+  keys.slice(0, moreHistoryLimit).forEach((k) => {
+    const doneN = state.tasks.filter((t) => t.done && t.doneDay === k).length;
+    const rN = Object.keys(state.routineLog[k] || {}).length;
+    const parts = [];
+    if (doneN) parts.push(`${doneN} görev`);
+    if (rN) parts.push(`${rN} rutin`);
+    const note = state.journal[k] ? snippet(state.journal[k], '', 110) : '';
+    hc.append(h('button', { class: 'linkrow', onclick: () => { tab = 'day'; setTab('day'); goDay(k); } },
+      h('div', { style: 'min-width:0' },
+        h('div', { style: 'font-weight:600' }, fmtFull(k) + (k === today ? ' · Bugün' : '')),
+        parts.length ? h('div', { class: 'sub' }, '✓ ' + parts.join(' · ')) : null,
+        note ? h('div', { class: 'sub' }, note) : null),
+      h('span', { html: ICON.chevR })));
+  });
+  if (keys.length > moreHistoryLimit) hc.append(h('button', { class: 'addline', onclick: () => { moreHistoryLimit += 60; renderMore(); } }, 'Daha fazla göster'));
+  body.append(hc);
 
-  // ================= Düzenleme paneli =================
-  function openSheet(id) {
-    const t = findTask(id);
-    if (!t) return;
-    editingId = id;
-    $('editText').value = t.text;
-    $('editNote').value = t.note || '';
-    $('moveTomorrow').textContent = current < todayKey() ? 'Bugüne taşı' : 'Ertesi güne taşı';
-    $('overlay').classList.remove('hidden');
-    $('sheet').classList.remove('hidden');
-    requestAnimationFrame(() => { $('overlay').classList.add('show'); $('sheet').classList.add('show'); });
-  }
-  function closeSheet() {
-    editingId = null;
-    $('overlay').classList.remove('show');
-    $('sheet').classList.remove('show');
-    document.activeElement && document.activeElement.blur();
-    setTimeout(() => { $('overlay').classList.add('hidden'); $('sheet').classList.add('hidden'); }, 250);
-  }
-  function saveSheet() {
-    const t = findTask(editingId);
-    if (t) {
-      const txt = $('editText').value.trim();
-      if (txt) t.text = txt;
-      t.note = $('editNote').value.trim();
-      save(); renderDay();
-    }
-    closeSheet();
-  }
-  function deleteTask() {
-    const day = getDay(current, false);
-    const idx = day.tasks.findIndex(t => t.id === editingId);
-    if (idx < 0) return closeSheet();
-    const [removed] = day.tasks.splice(idx, 1);
-    const k = current;
-    save(); renderDay(); closeSheet();
-    toast('Görev silindi', () => { getDay(k, true).tasks.splice(idx, 0, removed); save(); renderDay(); });
-  }
-  function moveTask() {
-    const day = getDay(current, false);
-    const t = day.tasks.find(x => x.id === editingId);
-    if (!t) return closeSheet();
-    const target = current < todayKey() ? todayKey() : shift(current, 1);
-    t.text = $('editText').value.trim() || t.text;
-    t.note = $('editNote').value.trim();
-    day.tasks = day.tasks.filter(x => x.id !== t.id);
-    getDay(target, true).tasks.push({ ...t, done: false, doneAt: undefined, carriedFrom: t.carriedFrom || current });
-    save(); renderDay(); closeSheet();
-    toast(target === todayKey() ? 'Bugüne taşındı' : 'Ertesi güne taşındı');
-  }
+  // Ayarlar
+  const st = state.settings;
+  const stepper = (val, set) => h('div', { class: 'stepper' },
+    h('button', { 'aria-label': 'Azalt', onclick: () => set(val - 1) }, '−'),
+    h('span', null, `${val} gün`),
+    h('button', { 'aria-label': 'Artır', onclick: () => set(val + 1) }, '+'));
+  body.append(stitle('Bekleme uyarıları'), h('div', { class: 'card' },
+    field('Sarı', stepper(st.warnDays, (v) => { st.warnDays = Math.max(1, Math.min(60, v)); if (st.alertDays <= st.warnDays) st.alertDays = st.warnDays + 1; save(); render(); })),
+    field('Kırmızı', stepper(st.alertDays, (v) => { st.alertDays = Math.max(st.warnDays + 1, Math.min(120, v)); save(); render(); }))));
+  body.append(h('p', { class: 'help' }, `Açık bir görev, tarihinden itibaren ${st.warnDays} günden fazla beklerse sarı, ${st.alertDays} günden fazla beklerse kırmızı görünür.`));
 
-  // ================= Not =================
-  let noteTimer = null, savedTimer = null;
-  function autosize(ta) { ta.style.height = 'auto'; ta.style.height = Math.max(140, ta.scrollHeight) + 'px'; }
-  function onNoteInput() {
-    const ta = $('noteArea');
-    autosize(ta);
-    const k = current;
-    clearTimeout(noteTimer);
-    noteTimer = setTimeout(() => {
-      getDay(k, true).note = ta.value;
-      save();
-      const s = $('savedLabel'); s.style.opacity = 1;
-      clearTimeout(savedTimer); savedTimer = setTimeout(() => (s.style.opacity = 0), 1500);
-    }, 400);
-  }
-  function flushNote() {
-    if (noteTimer) {
-      clearTimeout(noteTimer); noteTimer = null;
-      getDay(current, true).note = $('noteArea').value;
-      save();
-    }
-  }
+  body.append(stitle('Yedekleme'), h('div', { class: 'card' },
+    h('button', { class: 'linkrow', onclick: exportData }, h('div', null, h('div', null, 'Yedeği dışa aktar'), h('div', { class: 'sub' }, 'Tüm verileri dosya olarak kaydet (Dosyalar / iCloud Drive)')), h('span', { html: ICON.chevR })),
+    h('button', { class: 'linkrow', onclick: () => $('importFile').click() }, h('div', null, h('div', null, 'Yedekten geri yükle'), h('div', { class: 'sub' }, 'Aldığın yedek dosyasını içe aktar')), h('span', { html: ICON.chevR }))));
+  body.append(h('p', { class: 'help' }, 'Veriler yalnızca bu cihazda, uygulamanın içinde saklanır. Haftada bir yedek almanı öneririm.'));
+  body.append(h('div', { class: 'card' },
+    h('button', { class: 'linkrow', style: 'color:var(--danger)', onclick: clearAll }, 'Tüm verileri sil')));
+  body.append(h('p', { class: 'info', style: 'text-align:center' }, 'Günlük · sürüm 2.0'));
+}
+let moreHistoryLimit = 60;
 
-  function goTo(k) {
-    flushNote();
-    current = k;
-    renderDay();
-    window.scrollTo({ top: 0 });
+function renderSearch(q) {
+  const box = $('searchResults'); box.textContent = '';
+  const tasks = state.tasks.filter((t) => matchTask(t, q)).sort((a, b) => a.done - b.done || sortOpen(a, b)).slice(0, 60);
+  const meetings = state.meetings.filter((m) => matchMeeting(m, q)).sort((a, b) => b.date.localeCompare(a.date));
+  const routines = state.routines.filter((r) => norm(r.title + ' ' + r.details).includes(q));
+  const journals = Object.entries(state.journal).filter(([, v]) => norm(v).includes(q)).sort((a, b) => b[0].localeCompare(a[0]));
+  if (tasks.length) {
+    const ul = h('ul', { class: 'list' }); tasks.forEach((t) => ul.append(taskRow(t, { showDate: true })));
+    box.append(stitle('Görevler', h('span', { class: 'cnt' }, tasks.length)), h('div', { class: 'card' }, ul));
   }
+  if (meetings.length) {
+    const c = h('div', { class: 'card' });
+    meetings.forEach((m) => {
+      const hit = m.items.find((i) => norm(i.text).includes(q));
+      const text = hit ? '• ' + hit.text : (norm(m.notes).includes(q) ? m.notes : m.attendees);
+      c.append(h('button', { class: 'linkrow', onclick: () => openDetail('meeting', m.id) },
+        h('div', { style: 'min-width:0' }, h('div', { style: 'font-weight:600' }, highlight(m.title || 'Adsız toplantı', q)),
+          h('div', { class: 'sub' }, fmtFull(m.date)), h('div', { class: 'sub' }, highlight(snippet(text, q), q))),
+        h('span', { html: ICON.chevR })));
+    });
+    box.append(stitle('Toplantılar', h('span', { class: 'cnt' }, meetings.length)), c);
+  }
+  if (routines.length) {
+    const ul = h('ul', { class: 'list' }); routines.forEach((r) => ul.append(routineRow(r, todayKey(), { schedule: true })));
+    box.append(stitle('Rutinler'), h('div', { class: 'card' }, ul));
+  }
+  if (journals.length) {
+    const c = h('div', { class: 'card' });
+    journals.forEach(([k, v]) => c.append(h('button', { class: 'linkrow', onclick: () => { setTab('day'); goDay(k); } },
+      h('div', { style: 'min-width:0' }, h('div', { style: 'font-weight:600' }, fmtFull(k)), h('div', { class: 'sub' }, highlight(snippet(v, q), q))),
+      h('span', { html: ICON.chevR }))));
+    box.append(stitle('Günlük notlar', h('span', { class: 'cnt' }, journals.length)), c);
+  }
+  if (!box.childNodes.length) box.append(h('div', { class: 'empty' }, 'Sonuç bulunamadı.'));
+}
 
-  // ================= Geçmiş =================
-  function renderHistory() {
-    const q = $('searchInput').value.trim().toLocaleLowerCase('tr-TR');
-    const keys = Object.keys(state.days).sort().reverse();
-    const list = $('historyList');
-    list.textContent = '';
-    let count = 0;
-    for (const k of keys) {
-      const d = state.days[k];
-      const tasks = d.tasks || [];
-      const note = d.note || '';
-      if (!note && !tasks.length) continue;
-      let snippet = note.replace(/\s+/g, ' ').trim();
-      if (q) {
-        const inNote = note.toLocaleLowerCase('tr-TR').includes(q);
-        const hitTask = tasks.find(t => (t.text + ' ' + (t.note || '')).toLocaleLowerCase('tr-TR').includes(q));
-        if (!inNote && !hitTask) continue;
-        if (!inNote && hitTask) snippet = '• ' + hitTask.text;
-      }
-      if (!snippet && tasks.length) snippet = tasks.slice(0, 3).map(t => (t.done ? '✓ ' : '○ ') + t.text).join('   ');
-      const item = el('button', 'hitem');
-      const top = el('div', 'htop');
-      top.append(el('span', 'hdate', fmtFull(k) + (k === todayKey() ? ' · Bugün' : '')));
-      const done = tasks.filter(t => t.done).length;
-      top.append(el('span', 'hstat', tasks.length ? `${done}/${tasks.length}` : ''));
-      item.append(top);
-      const sn = el('div', 'hnote');
-      highlight(sn, snippet, q);
-      item.append(sn);
-      item.addEventListener('click', () => { setView('day'); goTo(k); });
-      list.appendChild(item);
-      count++;
-    }
-    list.classList.toggle('hidden', count === 0);
-    $('historyEmpty').classList.toggle('hidden', count > 0);
-    $('historyEmpty').textContent = q ? 'Sonuç bulunamadı.' : 'Henüz kayıt yok.';
-  }
-  function highlight(node, text, q) {
-    if (!q) { node.textContent = text; return; }
-    const low = text.toLocaleLowerCase('tr-TR');
-    let i = 0, j;
-    while ((j = low.indexOf(q, i)) !== -1) {
-      node.append(document.createTextNode(text.slice(i, j)));
-      node.append(el('mark', null, text.slice(j, j + q.length)));
-      i = j + q.length;
-    }
-    node.append(document.createTextNode(text.slice(i)));
-  }
+/* =====================================================================
+   DETAY SAYFALARI
+   ===================================================================== */
+function pageHead(title, right) {
+  return h('div', { class: 'phead' },
+    h('button', { class: 'back', onclick: () => history.back(), html: ICON.chevL + '<span>Geri</span>' }),
+    h('div', { class: 'ptitle' }, title),
+    h('div', { class: 'pright' }, right || null));
+}
+function renderDetail(d) {
+  const root = $('detail');
+  root.textContent = '';
+  if (d.type === 'task') renderTaskDetail(root, taskById(d.id));
+  else if (d.type === 'meeting') renderMeetingDetail(root, meetingById(d.id));
+  else if (d.type === 'routine') renderRoutineDetail(root, routineById(d.id));
+  root.querySelectorAll('textarea').forEach((ta) => autosize(ta, +ta.dataset.min || 0));
+}
 
-  // ================= Ayarlar =================
-  function renderSettings() {
-    let total = 0, done = 0, notes = 0;
-    for (const d of Object.values(state.days)) {
-      total += (d.tasks || []).length;
-      done += (d.tasks || []).filter(t => t.done).length;
-      if (d.note) notes++;
-    }
-    const s = $('stats'); s.textContent = '';
-    for (const [n, l] of [[done, 'tamamlanan'], [total - done, 'bekleyen'], [notes, 'günlük not']]) {
-      const c = el('div'); c.append(el('b', null, n), el('span', null, l)); s.append(c);
-    }
-  }
+/* ---------- Görev detayı ---------- */
+function renderTaskDetail(root, t) {
+  if (!t) { root.append(pageHead('Görev'), h('div', { class: 'empty' }, 'Bu görev silinmiş.')); return; }
+  const today = todayKey(), tomorrow = shift(today, 1);
+  const age = ageOf(t), lvl = ageLevel(t);
+  const setDate = (v) => { t.date = v; save(); render(); };
 
-  async function exportData() {
-    flushNote();
-    const json = JSON.stringify({ ...state, exportedAt: new Date().toISOString() }, null, 2);
-    const name = `gunluk-yedek-${todayKey()}.json`;
-    const file = new File([json], name, { type: 'application/json' });
-    try {
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'Günlük yedeği' });
-        return;
-      }
-    } catch (e) { if (e && e.name === 'AbortError') return; }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(file); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  }
+  root.append(pageHead('Görev', [h('button', { class: 'iconbtn danger', html: ICON.trash, 'aria-label': 'Görevi sil', onclick: () => deleteTask(t.id) })]));
+  root.append(h('div', { class: 'dt-head' },
+    h('button', { class: 'check big' + (t.done ? ' on' : ''), html: ICON.check, 'aria-label': 'Tamamlandı', onclick: () => toggleTask(t.id) }),
+    h('textarea', { class: 'big-title' + (t.done ? ' done' : ''), rows: 1, value: t.title, placeholder: 'Görev başlığı', 'data-fk': 'ttitle',
+      oninput: (e) => { t.title = e.target.value.replace(/\n/g, ' '); autosize(e.target); saveSoon(); },
+      onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } } })));
 
-  function importData(file) {
-    const r = new FileReader();
-    r.onload = () => {
-      try {
-        const data = JSON.parse(r.result);
-        if (!data || typeof data.days !== 'object') throw new Error('bad');
-        const n = Object.keys(data.days).length;
-        if (!confirm(`Yedekte ${n} gün var. Mevcut verilerle birleştirilsin mi?\n(Aynı gün varsa görevler eklenir, notlar birleştirilir.)`)) return;
-        for (const [k, d] of Object.entries(data.days)) {
-          const cur = getDay(k, true);
-          const ids = new Set(cur.tasks.map(t => t.id));
-          for (const t of d.tasks || []) if (!ids.has(t.id)) cur.tasks.push(t);
-          if (d.note && d.note !== cur.note) cur.note = cur.note ? cur.note + '\n\n' + d.note : d.note;
+  if (t.done) root.append(h('div', { class: 'banner okb' }, `Tamamlandı · ${fmtTime(t.doneAt || Date.now())}`));
+  else if (age >= 1) root.append(h('div', { class: 'banner l' + lvl }, `${age} gündür bekliyor` + (t.date && t.date < today ? ` · planlanan: ${fmtShort(t.date)}` : '')));
+
+  // Planlama
+  const custom = t.date && t.date !== today && t.date !== tomorrow;
+  const dateChips = h('div', { class: 'chips inline' },
+    h('button', { class: 'chip' + (t.date === today ? ' on' : ''), onclick: () => setDate(today) }, 'Bugün'),
+    h('button', { class: 'chip' + (t.date === tomorrow ? ' on' : ''), onclick: () => setDate(tomorrow) }, 'Yarın'),
+    h('button', { class: 'chip' + (!t.date ? ' on' : ''), onclick: () => setDate(null) }, 'Tarihsiz'),
+    h('label', { class: 'chip' + (custom ? ' on' : '') }, custom ? fmtShort(t.date) : 'Tarih seç…',
+      h('input', { type: 'date', class: 'date-overlay', value: t.date || '', onchange: (e) => setDate(e.target.value || null) })));
+  const prio = h('div', { class: 'seg' },
+    h('button', { class: t.priority !== 'high' ? 'on' : '', onclick: () => { t.priority = 'normal'; save(); render(); } }, 'Normal'),
+    h('button', { class: t.priority === 'high' ? 'on hi' : '', onclick: () => { t.priority = 'high'; save(); render(); } }, '★ Önemli'));
+
+  const addTag = (v) => {
+    v = norm(v).replace(/[#,]/g, '').trim();
+    if (v && !t.tags.includes(v)) { t.tags.push(v); save(); render(); }
+  };
+  const tagBox = [
+    ...t.tags.map((g) => h('span', { class: 'tagx' }, '#' + g, h('button', { html: ICON.x, 'aria-label': 'Etiketi kaldır', onclick: () => { t.tags = t.tags.filter((x) => x !== g); save(); render(); } }))),
+    h('input', { type: 'text', class: 'taginput', placeholder: t.tags.length ? 'Ekle' : 'Örn: iş, ev, proje', 'data-fk': 'tagin', enterkeyhint: 'done',
+      onkeydown: (e) => { if ((e.key === 'Enter' || e.key === ',') && !e.isComposing) { e.preventDefault(); addTag(e.target.value); } },
+      onblur: (e) => { if (e.target.value.trim()) addTag(e.target.value); } }),
+    ...allTags().filter((g) => !t.tags.includes(g)).slice(0, 8).map((g) => h('button', { class: 'tagsug', onmousedown: (e) => e.preventDefault(), onclick: () => addTag(g) }, '+ ' + g))
+  ];
+  root.append(h('div', { class: 'card' }, field('Tarih', dateChips), field('Öncelik', prio), field('Etiketler', tagBox)));
+
+  // Alt görevler
+  const sd = t.subtasks.filter((s) => s.done).length;
+  const subs = h('ul', { class: 'list subs' });
+  t.subtasks.forEach((s) => subs.append(h('li', { class: s.done ? 'done' : '' },
+    h('button', { class: 'check sm' + (s.done ? ' on' : ''), html: ICON.check, 'aria-label': 'Alt görevi işaretle', onclick: () => { s.done = !s.done; save(); render(); } }),
+    h('textarea', { class: 'subtext', rows: 1, value: s.text, 'data-fk': 's-' + s.id,
+      oninput: (e) => { s.text = e.target.value.replace(/\n/g, ' '); autosize(e.target); saveSoon(); },
+      onkeydown: (e) => {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); focusKey('subadd'); }
+        else if (e.key === 'Backspace' && !s.text) { e.preventDefault(); t.subtasks = t.subtasks.filter((x) => x !== s); save(); render(); focusKey('subadd'); }
+      } }),
+    h('button', { class: 'x', html: ICON.x, 'aria-label': 'Alt görevi sil', onclick: () => { t.subtasks = t.subtasks.filter((x) => x !== s); save(); render(); } }))));
+  root.append(h('div', { class: 'card' },
+    h('div', { class: 'cardhead' }, h('span', null, 'Alt görevler'), h('span', null, t.subtasks.length ? `${sd}/${t.subtasks.length}` : '')),
+    t.subtasks.length ? h('div', { class: 'minibar' }, h('i', { style: `width:${(sd / t.subtasks.length) * 100}%` })) : null,
+    subs,
+    h('input', { type: 'text', class: 'subadd', placeholder: '+ Alt görev ekle', 'data-fk': 'subadd', enterkeyhint: 'done',
+      onkeydown: (e) => {
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          const v = e.target.value.trim(); if (!v) return;
+          t.subtasks.push({ id: uid(), text: v, done: false }); save(); render(); focusKey('subadd');
         }
-        save(); renderAll();
-        toast('Yedek geri yüklendi');
-      } catch (e) { toast('Bu dosya okunamadı'); }
-    };
-    r.readAsText(file);
+      } })));
+
+  // Açıklama
+  root.append(h('div', { class: 'card' },
+    h('div', { class: 'cardhead' }, 'Açıklama'),
+    h('div', { style: 'padding:6px 14px 14px' },
+      h('textarea', { class: 'area', 'data-fk': 'tdetails', 'data-min': 96, value: t.details, placeholder: 'Detaylar, adımlar, bağlantılar, kimle konuşulacak…',
+        oninput: (e) => { t.details = e.target.value; autosize(e.target, 96); saveSoon(); } }))));
+
+  // Gelişmeler
+  const upIn = h('textarea', { class: 'upin', rows: 1, placeholder: 'Ne oldu? Gelişme ekle…', 'data-fk': 'upin', oninput: (e) => autosize(e.target) });
+  const addUp = () => { const v = upIn.value.trim(); if (!v) return; t.updates.unshift({ id: uid(), at: Date.now(), text: v }); save(); upIn.value = ''; render(); };
+  const ups = h('ul', { class: 'list' });
+  t.updates.forEach((u) => ups.append(h('li', { class: 'upd' },
+    h('div', { class: 'ub' }, h('div', { class: 'updtime' }, fmtTime(u.at)), h('div', { class: 'updtext' }, u.text)),
+    h('button', { class: 'x', html: ICON.x, 'aria-label': 'Gelişmeyi sil', onclick: () => { if (confirm('Bu gelişme silinsin mi?')) { t.updates = t.updates.filter((x) => x !== u); save(); render(); } } }))));
+  root.append(h('div', { class: 'card' },
+    h('div', { class: 'cardhead' }, h('span', null, 'Gelişmeler'), h('span', null, t.updates.length || '')),
+    h('div', { class: 'upform' }, upIn, h('button', { class: 'addbtn', onclick: addUp }, 'Ekle')),
+    ups));
+
+  // Kaynak
+  if (t.source && t.source.meetingId) {
+    const m = meetingById(t.source.meetingId);
+    if (m) root.append(h('div', { class: 'card' }, h('button', { class: 'linkrow', onclick: () => openDetail('meeting', m.id) },
+      h('div', null, h('div', { class: 'sub' }, 'Bu görev bir toplantıdan geldi'), h('div', { style: 'font-weight:600' }, m.title || 'Adsız toplantı'), h('div', { class: 'sub' }, fmtFull(m.date))),
+      h('span', { html: ICON.chevR }))));
   }
 
-  // ================= Görünümler =================
-  function setView(v) {
-    if (view === 'day') flushNote();
-    view = v;
-    for (const s of ['day', 'history', 'settings']) $('view-' + s).classList.toggle('hidden', s !== v);
-    document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
-    renderAll();
-    window.scrollTo({ top: 0 });
+  root.append(h('div', { class: 'actions' },
+    h('button', { class: 'btn primary', onclick: () => toggleTask(t.id) }, t.done ? 'Yeniden aç' : 'Tamamlandı'),
+    !t.done ? h('button', { class: 'btn', onclick: () => { setDate(shift(today, 1)); toast('Yarına ertelendi'); } }, 'Yarına ertele') : null));
+  const info = [`Oluşturuldu: ${fmtTime(t.createdAt)}`];
+  if (t.done && t.doneAt) info.push(`Tamamlandı: ${fmtTime(t.doneAt)}`);
+  root.append(h('div', { class: 'info' }, info.join(' · ')));
+}
+
+/* ---------- Toplantı detayı ---------- */
+function renderMeetingDetail(root, m) {
+  if (!m) { root.append(pageHead('Toplantı'), h('div', { class: 'empty' }, 'Bu toplantı silinmiş.')); return; }
+  const sel = mSelect;
+  root.append(pageHead('Toplantı', [
+    h('button', { class: 'textbtn', onclick: () => { mSelect = mSelect ? null : new Set(); render(); } }, sel ? 'Bitti' : 'Seç'),
+    sel ? null : h('button', { class: 'iconbtn danger', html: ICON.trash, 'aria-label': 'Toplantıyı sil', onclick: () => deleteMeeting(m) })
+  ]));
+  root.append(h('div', { class: 'dt-head' },
+    h('textarea', { class: 'big-title', rows: 1, value: m.title, placeholder: 'Toplantı başlığı', 'data-fk': 'mtitle',
+      oninput: (e) => { m.title = e.target.value.replace(/\n/g, ' '); autosize(e.target); saveSoon(); },
+      onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); const first = m.items[0]; if (first) focusKey('mi-' + first.id, true); } } })));
+  root.append(h('div', { class: 'card' },
+    field('Tarih', h('input', { type: 'date', value: m.date, onchange: (e) => { if (e.target.value) { m.date = e.target.value; save(); } } })),
+    field('Katılımcılar', h('input', { type: 'text', value: m.attendees, placeholder: 'Ahmet, Ayşe…', oninput: (e) => { m.attendees = e.target.value; saveSoon(); } }))));
+
+  const filled = m.items.filter((i) => i.text.trim());
+  const openN = filled.filter((i) => !itemDone(i)).length;
+  root.append(stitle('Maddeler', h('span', { class: 'cnt' }, filled.length ? `${filled.length - openN}/${filled.length} tamam` : '')));
+  if (sel) root.append(h('p', { class: 'help' }, 'Maddelere dokunarak seç, sonra alttan ne yapılacağını belirle.'));
+  else if (!filled.length) root.append(h('p', { class: 'help' }, 'Her satır bir madde. Enter ile yeni maddeye geç. Maddeyi ➜ ile göreve dönüştürebilirsin.'));
+
+  const ul = h('ul', { class: 'list' });
+  m.items.forEach((it) => ul.append(meetingItemRow(m, it)));
+  const unlinked = m.items.filter((i) => i.text.trim() && !itemLinkedTask(i) && !i.done);
+  root.append(h('div', { class: 'card' }, ul,
+    sel ? null : h('button', { class: 'addline', onclick: () => { const ni = { id: uid(), text: '', done: false }; m.items.push(ni); save(); render(); focusKey('mi-' + ni.id); } }, '+ Madde ekle')));
+  if (!sel && unlinked.length >= 2) root.append(h('div', { class: 'actions' },
+    h('button', { class: 'btn', onclick: () => { let n = 0; unlinked.forEach((i) => { if (itemToTask(m, i)) n++; }); save(); render(); toast(`${n} madde göreve dönüştürüldü`); } }, `Açık ${unlinked.length} maddeyi görev yap`)));
+
+  root.append(h('div', { class: 'card' },
+    h('div', { class: 'cardhead' }, 'Notlar / kararlar'),
+    h('div', { style: 'padding:6px 14px 14px' },
+      h('textarea', { class: 'area', 'data-fk': 'mnotes', 'data-min': 96, value: m.notes, placeholder: 'Serbest notlar, alınan kararlar…',
+        oninput: (e) => { m.notes = e.target.value; autosize(e.target, 96); saveSoon(); } }))));
+  root.append(h('div', { class: 'info' }, `Oluşturuldu: ${fmtTime(m.createdAt)}`));
+
+  if (sel) {
+    const n = sel.size;
+    const chosen = () => m.items.filter((i) => sel.has(i.id));
+    root.append(h('div', { class: 'selectbar' },
+      h('button', { class: 'btn primary', disabled: !n, onclick: () => {
+        let c = 0; chosen().forEach((i) => { if (itemToTask(m, i)) c++; });
+        mSelect = null; save(); render(); toast(c ? `${c} madde göreve dönüştürüldü` : 'Seçilenler zaten görev');
+      } }, `Görev yap${n ? ' (' + n + ')' : ''}`),
+      h('button', { class: 'btn', disabled: !n, onclick: () => {
+        chosen().forEach((i) => { const t = itemLinkedTask(i); if (t) { if (!t.done) { t.done = true; t.doneAt = Date.now(); t.doneDay = todayKey(); } } else i.done = true; });
+        mSelect = null; save(); render();
+      } }, 'Tamamla'),
+      h('button', { class: 'btn danger', disabled: !n, onclick: () => {
+        if (!confirm(`${n} madde silinsin mi? (Bağlı görevler silinmez.)`)) return;
+        m.items = m.items.filter((i) => !sel.has(i.id));
+        if (!m.items.length) m.items.push({ id: uid(), text: '', done: false });
+        mSelect = null; save(); render();
+      } }, 'Sil')));
+    root.append(h('div', { style: 'height:70px' }));
   }
-  function renderAll() {
-    if (view === 'day') renderDay();
-    else if (view === 'history') renderHistory();
-    else renderSettings();
+}
+function meetingItemRow(m, it) {
+  const task = itemLinkedTask(it), done = itemDone(it);
+  const selected = mSelect && mSelect.has(it.id);
+  const toggleSel = () => { if (selected) mSelect.delete(it.id); else mSelect.add(it.id); render(); };
+  const li = h('li', { class: `mitem${done ? ' done' : ''}${selected ? ' sel' : ''}` });
+  if (mSelect) li.append(h('button', { class: 'selbox' + (selected ? ' on' : ''), html: ICON.check, 'aria-label': 'Seç', onclick: toggleSel }));
+  else li.append(h('button', { class: 'check sm' + (done ? ' on' : ''), html: ICON.check, 'aria-label': 'Maddeyi işaretle',
+    onclick: () => { if (task) toggleTask(task.id); else { it.done = !it.done; save(); render(); } } }));
+  const ta = h('textarea', { class: 'mtext', rows: 1, value: it.text, placeholder: 'Madde yaz…', 'data-fk': 'mi-' + it.id, readOnly: !!mSelect,
+    oninput: (e) => { it.text = e.target.value.replace(/\n/g, ' '); autosize(e.target); saveSoon(); },
+    onkeydown: (e) => {
+      if (e.isComposing) return;
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        const i = m.items.indexOf(it), ni = { id: uid(), text: '', done: false };
+        m.items.splice(i + 1, 0, ni); save(); render(); focusKey('mi-' + ni.id);
+      } else if (e.key === 'Backspace' && !it.text && m.items.length > 1 && !it.taskId) {
+        e.preventDefault();
+        const i = m.items.indexOf(it);
+        m.items.splice(i, 1); save(); render();
+        focusKey('mi-' + m.items[Math.max(0, i - 1)].id, true);
+      }
+    } });
+  if (mSelect) ta.addEventListener('click', toggleSel);
+  li.append(ta);
+  if (!mSelect) {
+    if (task) li.append(h('button', { class: 'linkchip', onclick: () => openDetail('task', task.id) }, 'Görev ›'));
+    else li.append(h('button', { class: 'iconbtn sm', html: ICON.toTask, 'aria-label': 'Göreve dönüştür',
+      onclick: () => {
+        if (!it.text.trim()) { toast('Önce maddeyi yaz'); return; }
+        itemToTask(m, it); save(); render(); toast('Göreve dönüştürüldü · bugünün görevlerinde');
+      } }));
   }
+  return li;
+}
+function deleteMeeting(m) {
+  if (!confirm('Bu toplantı notu silinsin mi? (Ondan oluşturulan görevler silinmez.)')) return;
+  const i = state.meetings.indexOf(m);
+  state.meetings.splice(i, 1); save();
+  history.back();
+  toast('Toplantı silindi', () => { state.meetings.splice(i, 0, m); save(); render(); });
+}
 
-  // ================= Bildirim =================
-  let toastTimer = null;
-  function toast(msg, undo) {
-    $('toastText').textContent = msg;
-    const btn = $('toastAction');
-    btn.classList.toggle('hidden', !undo);
-    btn.onclick = undo ? () => { undo(); $('toast').classList.remove('show'); } : null;
-    $('toast').classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => $('toast').classList.remove('show'), undo ? 4000 : 2200);
-  }
+/* ---------- Rutin detayı ---------- */
+function renderRoutineDetail(root, r) {
+  if (!r) { root.append(pageHead('Rutin'), h('div', { class: 'empty' }, 'Bu rutin silinmiş.')); return; }
+  const today = todayKey();
+  root.append(pageHead('Rutin', [h('button', { class: 'iconbtn danger', html: ICON.trash, 'aria-label': 'Rutini sil', onclick: () => deleteRoutine(r) })]));
+  root.append(h('div', { class: 'dt-head' },
+    scheduledOn(r, today) && r.active ? h('button', { class: 'check big' + (routineDone(r, today) ? ' on' : ''), style: 'border-radius:9px', html: ICON.check, 'aria-label': 'Bugün yapıldı', onclick: () => toggleRoutine(r, today) }) : null,
+    h('textarea', { class: 'big-title', rows: 1, value: r.title, placeholder: 'Örn: Sabah DB yedeği al', 'data-fk': 'rtitle',
+      oninput: (e) => { r.title = e.target.value.replace(/\n/g, ' '); autosize(e.target); saveSoon(); },
+      onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } } })));
 
-  // ================= Olaylar =================
-  $('prevDay').addEventListener('click', () => goTo(shift(current, -1)));
-  $('nextDay').addEventListener('click', () => goTo(shift(current, 1)));
-  $('goToday').addEventListener('click', () => goTo(todayKey()));
-  $('datePicker').addEventListener('change', (e) => { if (e.target.value) goTo(e.target.value); });
+  const setDays = (d) => { r.days = d; save(); render(); };
+  const dayBtns = h('div', { class: 'daybtns' }, WD_ORDER.map((d) => h('button', { class: 'daybtn' + (r.days.includes(d) ? ' on' : ''),
+    onclick: () => setDays(r.days.includes(d) ? r.days.filter((x) => x !== d) : [...r.days, d]) }, WD[d])));
+  const ds = [...r.days].sort().join();
+  const quick = h('div', { class: 'chips inline', style: 'margin-top:8px' },
+    h('button', { class: 'chip' + (ds === '0,1,2,3,4,5,6' ? ' on' : ''), onclick: () => setDays([0, 1, 2, 3, 4, 5, 6]) }, 'Her gün'),
+    h('button', { class: 'chip' + (ds === '1,2,3,4,5' ? ' on' : ''), onclick: () => setDays([1, 2, 3, 4, 5]) }, 'Hafta içi'),
+    h('button', { class: 'chip' + (ds === '0,6' ? ' on' : ''), onclick: () => setDays([0, 6]) }, 'Hafta sonu'));
+  root.append(h('div', { class: 'card' },
+    h('div', { class: 'field', style: 'flex-direction:column;align-items:stretch;gap:8px' }, h('div', { class: 'fl' }, 'Günler'), dayBtns, quick),
+    field('Saat', h('input', { type: 'time', value: r.time, onchange: (e) => { r.time = e.target.value; save(); render(); } }),
+      r.time ? h('button', { class: 'x', html: ICON.x, 'aria-label': 'Saati kaldır', onclick: () => { r.time = ''; save(); render(); } }) : null),
+    field('Aktif', h('div', { style: 'flex:1;color:var(--muted);font-size:14px' }, r.active ? 'Bugün ekranında görünür' : 'Duraklatıldı'),
+      h('button', { class: 'switch' + (r.active ? ' on' : ''), role: 'switch', 'aria-checked': String(r.active), onclick: () => { r.active = !r.active; save(); render(); } }, h('i')))));
+  if (!r.days.length) root.append(h('div', { class: 'banner l1' }, 'En az bir gün seç, yoksa rutin hiç görünmez.'));
 
-  // Başlıkta sağa/sola kaydırarak gün değiştir
-  let sx = null, sy = null;
-  $('dayhead').addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-  $('dayhead').addEventListener('touchend', (e) => {
-    if (sx == null) return;
-    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-    if (Math.abs(dx) > 60 && Math.abs(dy) < 40) goTo(shift(current, dx < 0 ? 1 : -1));
-    sx = sy = null;
-  });
+  root.append(h('div', { class: 'card' },
+    h('div', { class: 'cardhead' }, 'Açıklama / adımlar'),
+    h('div', { style: 'padding:6px 14px 14px' },
+      h('textarea', { class: 'area', 'data-fk': 'rdetails', 'data-min': 72, value: r.details, placeholder: 'Örn: Sunucuya bağlan → yedek komutunu çalıştır → dosyayı kontrol et',
+        oninput: (e) => { r.details = e.target.value; autosize(e.target, 72); saveSoon(); } }))));
 
-  const addInput = $('addInput');
-  addInput.addEventListener('input', () => { $('addBtn').disabled = !addInput.value.trim(); });
-  $('addForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    addTask(addInput.value);
-    addInput.value = ''; $('addBtn').disabled = true;
-    addInput.focus();
-  });
-
-  $('noteArea').addEventListener('input', onNoteInput);
-  $('noteArea').addEventListener('blur', flushNote);
-  $('carryBtn').addEventListener('click', carryOver);
-
-  $('overlay').addEventListener('click', saveSheet);
-  $('saveTask').addEventListener('click', saveSheet);
-  $('deleteTask').addEventListener('click', deleteTask);
-  $('moveTomorrow').addEventListener('click', moveTask);
-  $('editText').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveSheet(); } });
-
-  document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-  $('searchInput').addEventListener('input', renderHistory);
-
-  $('exportBtn').addEventListener('click', exportData);
-  $('importBtn').addEventListener('click', () => $('importFile').click());
-  $('importFile').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) importData(f); e.target.value = ''; });
-  $('clearBtn').addEventListener('click', () => {
-    if (confirm('Tüm görevler ve notlar kalıcı olarak silinecek. Emin misin?')) {
-      state = { version: 1, days: {} }; save(); renderAll(); toast('Tüm veriler silindi');
+  // Son 30 gün
+  const grid = h('div', { class: 'grid30' });
+  let sched = 0, done = 0;
+  for (let i = 29; i >= 0; i--) {
+    const k = shift(today, -i);
+    let c = 'dot off';
+    if (scheduledOn(r, k)) {
+      const ok = routineDone(r, k);
+      if (k < today || ok) { sched++; if (ok) done++; }
+      c = ok ? 'dot ok' : (k < today ? 'dot miss' : 'dot s');
     }
-  });
-
-  // Gece yarısı geçtiyse ya da başka sekmede değiştiyse tazele
-  let lastToday = todayKey();
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') { flushNote(); return; }
-    const t = todayKey();
-    if (t !== lastToday) { if (current === lastToday) current = t; lastToday = t; }
-    if (document.activeElement !== $('noteArea')) { state = load(); }
-    renderAll();
-  });
-  window.addEventListener('pagehide', flushNote);
-
-  // Ana ekrana ekleme ipucu (yalnızca iPhone Safari'de, uygulama olarak açılmamışsa)
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-  let hintClosed = false; try { hintClosed = localStorage.getItem('gunluk.hint') === '1'; } catch (e) {}
-  if (isIOS && !standalone && !hintClosed) $('installHint').classList.remove('hidden');
-  $('installClose').addEventListener('click', () => { $('installHint').classList.add('hidden'); try { localStorage.setItem('gunluk.hint', '1'); } catch (e) {} });
-
-  // Verilerin kalıcı olmasını iste + çevrimdışı çalışma
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    grid.append(h('i', { class: c, title: fmtShort(k) }));
   }
+  const st = streak(r);
+  root.append(h('div', { class: 'card' },
+    h('div', { class: 'cardhead' }, h('span', null, 'Son 30 gün'), h('span', null, sched ? `%${Math.round((done / sched) * 100)} · ${done}/${sched}` : '')),
+    grid,
+    h('div', { class: 'legend', style: 'margin:0 14px 12px' },
+      h('span', null, h('i', { style: 'background:var(--ok)' }), 'yapıldı'),
+      h('span', null, h('i', { style: 'box-shadow:inset 0 0 0 1.5px var(--alert)' }), 'kaçırıldı'),
+      st >= 1 ? h('span', { class: 'streak' }, `${st} gün seri`) : null)));
+  root.append(h('div', { class: 'info' }, `Başlangıç: ${fmtFull(r.createdDay)}`));
+}
+function deleteRoutine(r) {
+  if (!confirm('Bu rutin silinsin mi?')) return;
+  const i = state.routines.indexOf(r);
+  state.routines.splice(i, 1); save();
+  history.back();
+  toast('Rutin silindi', () => { state.routines.splice(i, 0, r); save(); render(); });
+}
 
-  renderDay();
+/* =====================================================================
+   Yedekleme
+   ===================================================================== */
+async function exportData() {
+  flush();
+  const json = JSON.stringify({ ...state, exportedAt: new Date().toISOString() }, null, 2);
+  const name = `gunluk-yedek-${todayKey()}.json`;
+  const file = new File([json], name, { type: 'application/json' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Günlük yedeği' }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = h('a', { href: URL.createObjectURL(file), download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function importData(file) {
+  const r = new FileReader();
+  r.onload = () => {
+    let data;
+    try { data = JSON.parse(r.result); } catch (e) { toast('Bu dosya okunamadı'); return; }
+    if (!data || typeof data !== 'object' || (!data.days && !data.tasks)) { toast('Bu dosya Günlük yedeği değil'); return; }
+    const inc = normalize(data.days && data.version !== 2 ? fromV1(data) : data);
+    if (!confirm(`Yedekte ${inc.tasks.length} görev, ${inc.meetings.length} toplantı, ${inc.routines.length} rutin var. Mevcut verilerle birleştirilsin mi?`)) return;
+    const merge = (arr, add) => { const ids = new Set(arr.map((x) => x.id)); add.forEach((x) => { if (!ids.has(x.id)) arr.push(x); }); };
+    merge(state.tasks, inc.tasks); merge(state.meetings, inc.meetings); merge(state.routines, inc.routines);
+    for (const [k, v] of Object.entries(inc.journal)) {
+      const cur = state.journal[k];
+      if (!cur) state.journal[k] = v; else if (cur !== v && !cur.includes(v)) state.journal[k] = cur + '\n\n' + v;
+    }
+    for (const [k, v] of Object.entries(inc.routineLog)) state.routineLog[k] = Object.assign({}, v, state.routineLog[k] || {});
+    save(); render(); toast('Yedek geri yüklendi');
+  };
+  r.readAsText(file);
+}
+function clearAll() {
+  if (!confirm('Tüm görevler, toplantılar, rutinler ve notlar kalıcı olarak silinecek. Emin misin?')) return;
+  if (!confirm('Son kez soruyorum: her şey silinsin mi? (Öncesinde yedek almanı öneririm.)')) return;
+  state = defaults(); save(); render(); toast('Tüm veriler silindi');
+}
+
+/* =====================================================================
+   Bildirim
+   ===================================================================== */
+let toastTimer = null;
+function toast(msg, undo) {
+  $('toastText').textContent = msg;
+  const b = $('toastAction');
+  b.classList.toggle('hidden', !undo);
+  b.onclick = undo ? () => { undo(); $('toast').classList.remove('show'); } : null;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), undo ? 4500 : 2200);
+}
+
+/* =====================================================================
+   Olaylar
+   ===================================================================== */
+document.querySelectorAll('[data-icon]').forEach((e) => { e.outerHTML = ICON[e.dataset.icon]; });
+$('prevDay').innerHTML = ICON.chevL; $('nextDay').innerHTML = ICON.chevR;
+$('dayPlus').innerHTML = ICON.plus; $('tqPlus').innerHTML = ICON.plus;
+
+document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+$('prevDay').addEventListener('click', () => goDay(shift(curDay, -1)));
+$('nextDay').addEventListener('click', () => goDay(shift(curDay, 1)));
+$('goToday').addEventListener('click', () => goDay(todayKey()));
+$('dayPicker').addEventListener('change', (e) => { if (e.target.value) goDay(e.target.value); });
+$('editRoutines').addEventListener('click', () => setTab('routines'));
+
+let sx = null, sy0 = null;
+$('dayhead').addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy0 = e.touches[0].clientY; }, { passive: true });
+$('dayhead').addEventListener('touchend', (e) => {
+  if (sx == null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy0;
+  if (Math.abs(dx) > 60 && Math.abs(dy) < 40) goDay(shift(curDay, dx < 0 ? 1 : -1));
+  sx = sy0 = null;
+});
+
+function bindAdd(form, input, btn, onAdd) {
+  input.addEventListener('input', () => { btn.disabled = !input.value.trim(); });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = input.value.trim(); if (!v) return;
+    onAdd(v);
+    input.value = ''; btn.disabled = true; input.focus();
+  });
+}
+bindAdd($('dayAddForm'), $('dayAddInput'), $('dayAddBtn'), (v) => { newTask(v, curDay); save(); render(); });
+bindAdd($('tqForm'), $('tqInput'), $('tqBtn'), (v) => {
+  const today = todayKey();
+  const d = tqDate === 'today' ? today : tqDate === 'tomorrow' ? shift(today, 1) : null;
+  newTask(v, d); save();
+  if (taskFilter === 'done' || taskFilter === 'waiting' || taskFilter === 'important' || (taskFilter === 'nodate' && d)) taskFilter = 'open';
+  render();
+  toast(`Eklendi · ${d ? relDay(d) : 'Tarihsiz'}`);
+});
+$('tqDate').addEventListener('click', () => setTq({ today: 'tomorrow', tomorrow: 'none', none: 'today' }[tqDate]));
+
+let savedTimer = null;
+$('journal').addEventListener('input', (e) => {
+  const v = e.target.value;
+  if (v.trim()) state.journal[curDay] = v; else delete state.journal[curDay];
+  autosize(e.target, 120);
+  saveSoon();
+  const s = $('savedLabel'); s.style.opacity = 1;
+  clearTimeout(savedTimer); savedTimer = setTimeout(() => (s.style.opacity = 0), 1500);
+});
+$('journal').addEventListener('blur', flush);
+
+$('taskSearch').addEventListener('input', renderTasks);
+$('meetingSearch').addEventListener('input', renderMeetings);
+$('globalSearch').addEventListener('input', renderMore);
+$('newMeeting').addEventListener('click', newMeeting);
+$('newRoutine').addEventListener('click', newRoutine);
+
+const importInput = h('input', { type: 'file', accept: 'application/json,.json', class: 'hidden', id: 'importFile' });
+document.body.append(importInput);
+importInput.addEventListener('change', (e) => { const f = e.target.files[0]; if (f) importData(f); e.target.value = ''; });
+
+// Klavye açıkken alt menüyü gizle
+document.addEventListener('focusin', (e) => {
+  if (e.target.matches('textarea, input[type=text], input[type=search], input:not([type])')) document.body.classList.add('typing');
+});
+document.addEventListener('focusout', () => setTimeout(() => {
+  const a = document.activeElement;
+  if (!a || !a.matches('textarea, input[type=text], input[type=search], input:not([type])')) document.body.classList.remove('typing');
+}, 50));
+
+let lastToday = todayKey();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { flush(); return; }
+  const t = todayKey();
+  if (t !== lastToday) { if (curDay === lastToday) curDay = t; lastToday = t; }
+  const a = document.activeElement;
+  if (!a || !a.matches('textarea, input')) render();
+});
+window.addEventListener('pagehide', flush);
+
+// Ana ekrana ekleme ipucu
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+let hintClosed = false; try { hintClosed = localStorage.getItem('gunluk.hint') === '1'; } catch (e) {}
+if (isIOS && !standalone && !hintClosed) $('installHint').classList.remove('hidden');
+$('installClose').addEventListener('click', () => { $('installHint').classList.add('hidden'); try { localStorage.setItem('gunluk.hint', '1'); } catch (e) {} });
+
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+history.replaceState(null, '');
+if (migratedNotice) save();
+render();
+if (migratedNotice) toast('Verilerin yeni sürüme aktarıldı');
 })();
 </script>
 </body>
